@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+chem_radar.db
+*.db
+output/*
+!output/.gitkeep
+.DS_Store
+~$*
+*.pbix.bak
