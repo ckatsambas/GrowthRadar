@@ -4,7 +4,7 @@
 
 **Which end markets and business models still grow profitably in a European chemicals market squeezed by energy costs and weak demand — and where should Syensqo put its next euro?**
 
-A sector study of ten listed European specialty chemical companies, with **Syensqo** as the focus case. The project runs end to end: reported segment data → SQL database → Monte Carlo margin-risk model → Power BI dashboard → strategy memo.
+A sector study of ten listed European specialty chemical companies, with **Syensqo** as the focus case. The project runs end to end: reported segment data → SQL database → Monte Carlo margin-risk model → interactive dashboard → strategy memo.
 
 **[Open the live dashboard](https://ckatsambas.github.io/GrowthRadar/)** · [Findings](memo/findings.md) · [Memo summary](memo/README.md) · [Methodology](docs/methodology.md)
 
