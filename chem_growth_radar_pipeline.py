@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import logging
 import math
 import random
@@ -67,8 +68,12 @@ END_MARKETS = {
 FIN_COLS = ["company", "segment", "fiscal_year", "net_sales_eur_m", "adj_ebitda_eur_m",
             "capex_eur_m", "scope", "source_url"]
 EXP_COLS = ["company", "segment", "end_market", "share_pct", "basis_year", "source_url"]
-COST_COLS = ["company", "fiscal_year", "energy_twh", "gas_share_pct", "scope1_mt_co2",
-             "free_allocation_pct", "eu_production_share_pct", "pass_through_pct", "source_url"]
+COST_COLS = ["company", "fiscal_year", "energy_twh", "gas_share_pct", "scope12_mt_co2",
+             "free_allocation_pct", "eu_production_share_pct", "pass_through_pct", "source_url"]  # optional: notes
+# Optional extra columns: segment_financials.currency (default EUR), end_market_exposure.basis
+# (REPORTED / ESTIMATE). Non-EUR figures are converted with annual-average ECB rates from fx_rates.csv.
+FX_COLS = ["currency", "fiscal_year", "per_eur", "source_url"]
+FX: dict[tuple[str, int], float] = {}
 
 # Verified seed (Syensqo FY2025 results release, pro forma incl. Oil & Gas).
 SOURCE_SYENSQO_FY25 = "https://ml-eu.globenewswire.com/Resource/Download/7dc4149f-189d-4cda-a0aa-9c175fa70466"
@@ -117,6 +122,7 @@ CREATE TABLE segment_financials (
     capex_eur_m       REAL CHECK (capex_eur_m IS NULL OR capex_eur_m >= 0),
     scope             TEXT,
     source_url        TEXT NOT NULL,
+    reported_currency TEXT NOT NULL DEFAULT 'EUR',
     PRIMARY KEY (segment_id, fiscal_year),
     CHECK (adj_ebitda_eur_m IS NULL OR adj_ebitda_eur_m <= net_sales_eur_m)
 );
@@ -127,6 +133,7 @@ CREATE TABLE end_market_exposure (
     share_pct    REAL NOT NULL CHECK (share_pct BETWEEN 0 AND 100),
     basis_year   INTEGER,
     source_url   TEXT NOT NULL,
+    basis        TEXT NOT NULL DEFAULT 'REPORTED' CHECK (basis IN ('REPORTED', 'ESTIMATE', 'DEMO')),
     PRIMARY KEY (segment_id, end_market)
 );
 
@@ -135,11 +142,12 @@ CREATE TABLE cost_drivers (
     fiscal_year              INTEGER NOT NULL,
     energy_twh               REAL CHECK (energy_twh >= 0),
     gas_share_pct            REAL CHECK (gas_share_pct BETWEEN 0 AND 100),
-    scope1_mt_co2            REAL CHECK (scope1_mt_co2 >= 0),
+    scope12_mt_co2           REAL CHECK (scope12_mt_co2 >= 0),
     free_allocation_pct      REAL CHECK (free_allocation_pct BETWEEN 0 AND 100),
     eu_production_share_pct  REAL CHECK (eu_production_share_pct BETWEEN 0 AND 100),
     pass_through_pct         REAL CHECK (pass_through_pct BETWEEN 0 AND 100),
     source_url               TEXT NOT NULL,
+    notes                    TEXT,
     PRIMARY KEY (company_id, fiscal_year)
 );
 
@@ -147,7 +155,7 @@ CREATE VIEW v_segment_years AS
 SELECT c.name AS company, c.business_model, c.is_focus, s.name AS segment, f.fiscal_year,
        f.net_sales_eur_m, f.adj_ebitda_eur_m,
        round(100.0 * f.adj_ebitda_eur_m / NULLIF(f.net_sales_eur_m, 0), 1) AS ebitda_margin_pct,
-       f.capex_eur_m, f.scope, f.source_url
+       f.capex_eur_m, f.scope, f.source_url, f.reported_currency
 FROM segment_financials f
 JOIN segments s  ON s.segment_id = f.segment_id
 JOIN companies c ON c.company_id = s.company_id;
@@ -195,10 +203,15 @@ QUERIES: dict[str, tuple[str, str]] = {
         ORDER BY r.ebitda_margin_pct DESC;"""),
 
     "03_end_market_sales": ("Sales by end market across the peer set (exposure-weighted)", """
+        WITH e AS (  -- normalise so each segment's shares sum to exactly 100%
+            SELECT *, share_pct / sum(share_pct) OVER (PARTITION BY segment_id) AS w FROM end_market_exposure
+        )
         SELECT e.end_market, f.fiscal_year,
-               round(sum(f.net_sales_eur_m * e.share_pct / 100.0), 0) AS weighted_sales_eur_m,
-               count(DISTINCT s.company_id) AS n_companies
-        FROM end_market_exposure e
+               round(sum(f.net_sales_eur_m * e.w), 0) AS weighted_sales_eur_m,
+               count(DISTINCT s.company_id) AS n_companies,
+               round(100.0 * sum(CASE WHEN e.basis = 'REPORTED' THEN f.net_sales_eur_m * e.w ELSE 0 END)
+                     / sum(f.net_sales_eur_m * e.w), 0) AS pct_from_reported
+        FROM e
         JOIN segments s            ON s.segment_id = e.segment_id
         JOIN segment_financials f  ON f.segment_id = e.segment_id
         WHERE s.name <> 'GROUP'
@@ -206,11 +219,13 @@ QUERIES: dict[str, tuple[str, str]] = {
         ORDER BY f.fiscal_year DESC, weighted_sales_eur_m DESC;"""),
 
     "04_end_market_growth_margin": ("Which end markets grow and earn the best margins? (radar input)", """
-        WITH em AS (
+        WITH e AS (
+            SELECT *, share_pct / sum(share_pct) OVER (PARTITION BY segment_id) AS w FROM end_market_exposure
+        ), em AS (
             SELECT e.end_market, f.fiscal_year,
-                   sum(f.net_sales_eur_m  * e.share_pct / 100.0) AS sales,
-                   sum(f.adj_ebitda_eur_m * e.share_pct / 100.0) AS ebitda
-            FROM end_market_exposure e
+                   sum(f.net_sales_eur_m  * e.w) AS sales,
+                   sum(f.adj_ebitda_eur_m * e.w) AS ebitda
+            FROM e
             JOIN segment_financials f ON f.segment_id = e.segment_id
             JOIN segments s           ON s.segment_id = e.segment_id
             WHERE s.name <> 'GROUP' AND f.adj_ebitda_eur_m IS NOT NULL
@@ -259,6 +274,35 @@ QUERIES: dict[str, tuple[str, str]] = {
                         AND d.fiscal_year = years.y) AS has_cost_drivers
         FROM companies c CROSS JOIN years
         ORDER BY segment_rows, c.name;"""),
+
+    "09_margin_resilience": ("Who protected margin while sales fell? (operating leverage, own query)", """
+        WITH g AS (
+            SELECT company, business_model, segment, fiscal_year, net_sales_eur_m, ebitda_margin_pct,
+                   LAG(net_sales_eur_m)   OVER w AS prev_sales,
+                   LAG(ebitda_margin_pct) OVER w AS prev_margin
+            FROM v_segment_years WHERE ebitda_margin_pct IS NOT NULL
+            WINDOW w AS (PARTITION BY company, segment ORDER BY fiscal_year)
+        )
+        SELECT company, business_model, segment, fiscal_year,
+               round(100.0 * (net_sales_eur_m / prev_sales - 1), 1) AS sales_growth_pct,
+               round(ebitda_margin_pct - prev_margin, 1)            AS margin_change_pp,
+               CASE WHEN net_sales_eur_m < prev_sales AND ebitda_margin_pct >= prev_margin THEN 'defended'
+                    WHEN net_sales_eur_m < prev_sales THEN 'squeezed'
+                    WHEN ebitda_margin_pct >= prev_margin THEN 'growing profitably'
+                    ELSE 'growth without margin' END AS pattern
+        FROM g WHERE prev_sales IS NOT NULL AND prev_sales > 0
+        ORDER BY segment = 'GROUP' DESC, margin_change_pp DESC;"""),
+
+    "10_energy_carbon_intensity": ("How energy- and carbon-intensive is each euro of sales and EBITDA?", """
+        SELECT c.name AS company, c.business_model, d.fiscal_year,
+               round(d.energy_twh * 1e6 / f.net_sales_eur_m, 0)       AS mwh_per_eur_m_sales,
+               round(d.scope12_mt_co2 * 1e6 / f.adj_ebitda_eur_m, 0)  AS t_co2_per_eur_m_ebitda,
+               d.eu_production_share_pct
+        FROM cost_drivers d
+        JOIN companies c ON c.company_id = d.company_id
+        JOIN segments s  ON s.company_id = c.company_id AND s.name = 'GROUP'
+        JOIN segment_financials f ON f.segment_id = s.segment_id AND f.fiscal_year = d.fiscal_year
+        ORDER BY t_co2_per_eur_m_ebitda DESC;"""),
 }
 
 # ---------------------------------------------------------------------------
@@ -296,9 +340,20 @@ def _source(row, errs):
     return url
 
 
+def _to_eur(x, currency, year, errs):
+    if x is None or currency == "EUR":
+        return x
+    rate = FX.get((currency, year))
+    if rate is None:
+        errs.append(f"no FX rate for {currency} {year} (add it to fx_rates.csv)")
+        return None
+    return round(x / rate, 1)
+
+
 def validate_fin(row):
     errs = []
     c = _company(row, errs)
+    cur = (row.get("currency") or "EUR").strip().upper()
     seg = (row.get("segment") or "").strip() or None
     if not seg:
         errs.append("segment required (use GROUP for company totals)")
@@ -309,8 +364,11 @@ def validate_fin(row):
     if sales is not None and ebitda is not None and ebitda > sales:
         errs.append("EBITDA exceeds sales")
     src = _source(row, errs)
+    if y is not None and not errs:
+        sales, ebitda, capex = (_to_eur(v, cur, int(y), errs) for v in (sales, ebitda, capex))
     return (None if errs else dict(company=c, segment=seg, fiscal_year=int(y), sales=sales, ebitda=ebitda,
-                                   capex=capex, scope=(row.get("scope") or "").strip() or None, src=src)), errs
+                                   capex=capex, scope=(row.get("scope") or "").strip() or None, src=src,
+                                   currency=cur)), errs
 
 
 def validate_exp(row):
@@ -323,8 +381,11 @@ def validate_exp(row):
     share = _num(row, "share_pct", errs, True, 0, 100)
     by = _num(row, "basis_year", errs, lo=2015, hi=2030)
     src = _source(row, errs)
+    basis = (row.get("basis") or ("DEMO" if src.startswith("demo:") else "REPORTED")).strip().upper()
+    if basis not in ("REPORTED", "ESTIMATE", "DEMO"):
+        errs.append(f"basis {basis!r} must be REPORTED or ESTIMATE")
     return (None if errs else dict(company=c, segment=seg, end_market=em, share=share,
-                                   basis_year=int(by) if by else None, src=src)), errs
+                                   basis_year=int(by) if by else None, src=src, basis=basis)), errs
 
 
 def validate_cost(row):
@@ -333,11 +394,11 @@ def validate_cost(row):
     out = dict(company=c, fiscal_year=_num(row, "fiscal_year", errs, True, 2015, 2030),
                energy_twh=_num(row, "energy_twh", errs, lo=0),
                gas_share=_num(row, "gas_share_pct", errs, lo=0, hi=100),
-               scope1=_num(row, "scope1_mt_co2", errs, lo=0),
+               scope12=_num(row, "scope12_mt_co2", errs, lo=0),
                free_alloc=_num(row, "free_allocation_pct", errs, lo=0, hi=100),
                eu_share=_num(row, "eu_production_share_pct", errs, lo=0, hi=100),
                pass_through=_num(row, "pass_through_pct", errs, lo=0, hi=100),
-               src=_source(row, errs))
+               src=_source(row, errs), notes=(row.get("notes") or "").strip() or None)
     return (None if errs else out), errs
 
 
@@ -371,8 +432,9 @@ def load_all(conn, fin, exp, cost):
         _company_id(cur, name)
     for r in fin:
         sid = _segment_id(cur, r["company"], r["segment"])
-        cur.execute("INSERT OR REPLACE INTO segment_financials VALUES (?,?,?,?,?,?,?)",
-                    (sid, r["fiscal_year"], r["sales"], r["ebitda"], r["capex"], r["scope"], r["src"]))
+        cur.execute("INSERT OR REPLACE INTO segment_financials VALUES (?,?,?,?,?,?,?,?)",
+                    (sid, r["fiscal_year"], r["sales"], r["ebitda"], r["capex"], r["scope"], r["src"],
+                     r.get("currency", "EUR")))
     # Exposure shares per segment should sum to ~100%.
     totals: dict[tuple, float] = {}
     for r in exp:
@@ -382,13 +444,13 @@ def load_all(conn, fin, exp, cost):
             log.warning("exposure for %s / %s sums to %.1f%% (expected ~100%%)", *key, tot)
     for r in exp:
         sid = _segment_id(cur, r["company"], r["segment"])
-        cur.execute("INSERT OR REPLACE INTO end_market_exposure VALUES (?,?,?,?,?)",
-                    (sid, r["end_market"], r["share"], r["basis_year"], r["src"]))
+        cur.execute("INSERT OR REPLACE INTO end_market_exposure VALUES (?,?,?,?,?,?)",
+                    (sid, r["end_market"], r["share"], r["basis_year"], r["src"], r["basis"]))
     for r in cost:
         cid = _company_id(cur, r["company"])
-        cur.execute("INSERT OR REPLACE INTO cost_drivers VALUES (?,?,?,?,?,?,?,?,?)",
-                    (cid, int(r["fiscal_year"]), r["energy_twh"], r["gas_share"], r["scope1"],
-                     r["free_alloc"], r["eu_share"], r["pass_through"], r["src"]))
+        cur.execute("INSERT OR REPLACE INTO cost_drivers VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    (cid, int(r["fiscal_year"]), r["energy_twh"], r["gas_share"], r["scope12"],
+                     r["free_alloc"], r["eu_share"], r["pass_through"], r["src"], r["notes"]))
     conn.commit()
 
 
@@ -397,23 +459,37 @@ def load_all(conn, fin, exp, cost):
 # ---------------------------------------------------------------------------
 # One-year shock to EU gas (TTF) and carbon (EUA) prices, correlated, lognormal.
 # Unhedged EBITDA hit for a company:
-#   gas_cost   = energy_twh * 1e6 MWh * gas_share * eu_share * dTTF (EUR/MWh)
-#   carbon     = scope1_mt * 1e6 t * (1 - free_alloc) * eu_share * dEUA (EUR/t)
-#   hit        = (gas_cost + carbon) * (1 - pass_through) / 1e6  -> EUR m
+#   gas_mwh  = energy_twh * 1e6 * gas_share * eu_share
+#   paid_t   = scope12_mt * 1e6 * (1 - free_alloc) * eu_share
+#   hit      = (gas_mwh * dTTF + paid_t * dEUA) * (1 - pass_through) / 1e6   -> EUR m
+# Scope 1+2 is used as the carbon basis because Scope 2 carries the carbon price through
+# power tariffs; free_alloc is applied to the whole basis (simplification, see docs).
 # Output: mean hit and the 95th-percentile hit as % of base EBITDA ("EBITDA-at-risk").
 
-MARKET = {  # Replace with current forward prices and your own volatility estimates.
-    "ttf_eur_mwh": 35.0, "eua_eur_t": 75.0,
-    "ttf_vol": 0.45, "eua_vol": 0.30, "corr": 0.4,
-    "as_of": "PLACEHOLDER: set from ICE/EEX forwards before use",
+MARKET = {
+    "ttf_eur_mwh": 76.70,   # ICE TTF front-month, 10 Dec 2026
+    "eua_eur_t": 83.37,     # EEX EUA spot auction clearing price, 8 Dec 2026
+    "ttf_vol": 0.60,        # 1-year lognormal vol, assumption (2026 range ~30-104 EUR/MWh)
+    "eua_vol": 0.35,        # 1-year lognormal vol, assumption
+    "corr": 0.40,           # gas-carbon correlation, assumption
+    "as_of": "10 Dec 2026",
+    "sources": {
+        "ttf": "https://piqmarkets.com/story/european-gas-holds-near-two-month-low-as-lng-flows-favor-europe",
+        "eua": "https://www.tradingview.com/news/reuters.com,2026-12-08:newsml_APNBXWJW6:0-european-union-auctions-2-792-mln-spot-carbon-permits-at-83-37-eur-t/",
+    },
 }
 
+# Deterministic scenario: the 2026 gas spike. TTF roughly EUR 30/MWh a year earlier (same source
+# as above) vs EUR 76.70 now; EUA EUR 84.75 at the Dec-2025 expiry vs 83.37 now.
+SCENARIO_2026_SPIKE = {"d_ttf": 76.70 - 30.0, "d_eua": 83.37 - 84.75,
+                       "eua_ref": "https://gmk.center/en/news/european-carbon-prices-hit-two-year-high-in-december/"}
 
-def simulate_margin_risk(conn, n_paths=20000, seed=7):
-    rng = random.Random(seed)
-    m = MARKET
-    rows = conn.execute("""
-        SELECT c.name, d.fiscal_year, d.energy_twh, d.gas_share_pct, d.scope1_mt_co2, d.free_allocation_pct,
+PASS_THROUGH_GRID = (20, 50, 80)
+
+
+def _model_rows(conn):
+    return conn.execute("""
+        SELECT c.name, d.fiscal_year, d.energy_twh, d.gas_share_pct, d.scope12_mt_co2, d.free_allocation_pct,
                d.eu_production_share_pct, d.pass_through_pct, f.adj_ebitda_eur_m
         FROM cost_drivers d
         JOIN companies c ON c.company_id = d.company_id
@@ -421,37 +497,64 @@ def simulate_margin_risk(conn, n_paths=20000, seed=7):
         JOIN segment_financials f ON f.segment_id = s.segment_id AND f.fiscal_year = d.fiscal_year
         WHERE d.fiscal_year = (SELECT max(fiscal_year) FROM cost_drivers dd WHERE dd.company_id = d.company_id)
     """).fetchall()
+
+
+def _shocks(n_paths, seed, m=MARKET):
+    rng = random.Random(seed)
+    out = []
+    for _ in range(n_paths):
+        z1, z2 = rng.gauss(0, 1), rng.gauss(0, 1)
+        e1, e2 = z1, m["corr"] * z1 + math.sqrt(1 - m["corr"] ** 2) * z2   # 2x2 Cholesky
+        ttf = m["ttf_eur_mwh"] * math.exp(m["ttf_vol"] * e1 - 0.5 * m["ttf_vol"] ** 2)
+        eua = m["eua_eur_t"] * math.exp(m["eua_vol"] * e2 - 0.5 * m["eua_vol"] ** 2)
+        out.append((ttf - m["ttf_eur_mwh"], eua - m["eua_eur_t"]))
+    return out
+
+
+def _exposure(twh, gas, s12, free, eu):
+    return twh * 1e6 * gas / 100 * eu / 100, s12 * 1e6 * (1 - free / 100) * eu / 100
+
+
+def simulate_margin_risk(conn, n_paths=20000, seed=7, pass_through=None):
+    """EBITDA-at-risk per company. pass_through (0-100) overrides each company's own value."""
+    rows = _model_rows(conn)
     if not rows:
         print("\n(margin model skipped: no company has both cost_drivers and GROUP EBITDA for the same year)")
         return []
-
-    # Correlated standard normals via 2x2 Cholesky.
-    shocks = []
-    for _ in range(n_paths):
-        z1, z2 = rng.gauss(0, 1), rng.gauss(0, 1)
-        e1, e2 = z1, m["corr"] * z1 + math.sqrt(1 - m["corr"] ** 2) * z2
-        ttf = m["ttf_eur_mwh"] * math.exp(m["ttf_vol"] * e1 - 0.5 * m["ttf_vol"] ** 2)
-        eua = m["eua_eur_t"] * math.exp(m["eua_vol"] * e2 - 0.5 * m["eua_vol"] ** 2)
-        shocks.append((ttf - m["ttf_eur_mwh"], eua - m["eua_eur_t"]))
-
+    shocks = _shocks(n_paths, seed)
     results = []
-    for (name, year, twh, gas, s1, free, eu, pt, ebitda) in rows:
-        if None in (twh, gas, s1, free, eu, pt) or not ebitda:
-            log.warning("margin model: %s %s has missing inputs, skipped", name, year)
+    for (name, year, twh, gas, s12, free, eu, pt, ebitda) in rows:
+        if None in (twh, gas, s12, free, eu, pt) or not ebitda:
+            (log.info if pass_through is None else log.debug)("margin model: %s %s has missing inputs, excluded", name, year)
             continue
-        gas_mwh = twh * 1e6 * gas / 100 * eu / 100
-        paid_t = s1 * 1e6 * (1 - free / 100) * eu / 100
+        pt = pt if pass_through is None else pass_through
+        gas_mwh, paid_t = _exposure(twh, gas, s12, free, eu)
         keep = 1 - pt / 100
         hits = sorted((gas_mwh * d_ttf + paid_t * d_eua) * keep / 1e6 for d_ttf, d_eua in shocks)
         p95 = hits[int(0.95 * len(hits)) - 1]
+        sc = SCENARIO_2026_SPIKE
+        spike = (gas_mwh * sc["d_ttf"] + paid_t * sc["d_eua"]) * keep / 1e6
         results.append({
-            "company": name, "fiscal_year": year, "base_ebitda_eur_m": round(ebitda, 0),
+            "company": name, "fiscal_year": year, "pass_through_pct": pt,
+            "base_ebitda_eur_m": round(ebitda, 0),
+            "eu_gas_twh": round(gas_mwh / 1e6, 2), "paid_co2_mt": round(paid_t / 1e6, 2),
             "mean_hit_eur_m": round(statistics.fmean(hits), 1),
             "p95_hit_eur_m": round(p95, 1),
             "ebitda_at_risk_pct": round(100 * p95 / ebitda, 1),
+            "spike_2026_hit_eur_m": round(spike, 1),
+            "spike_2026_pct_ebitda": round(100 * spike / ebitda, 1),
         })
     results.sort(key=lambda r: r["ebitda_at_risk_pct"], reverse=True)
     return results
+
+
+def pass_through_sensitivity(conn, n_paths=20000, seed=7):
+    out = []
+    for pt in PASS_THROUGH_GRID:
+        for r in simulate_margin_risk(conn, n_paths, seed, pass_through=pt):
+            out.append({k: r[k] for k in ("company", "pass_through_pct", "p95_hit_eur_m",
+                                          "ebitda_at_risk_pct", "spike_2026_pct_ebitda")})
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -469,6 +572,11 @@ def read_csv(path, cols):
         if missing:
             sys.exit(f"{path}: missing columns {sorted(missing)}")
         return list(rd)
+
+
+def load_fx(path):
+    for r in read_csv(path, FX_COLS):
+        FX[(r["currency"].strip().upper(), int(r["fiscal_year"]))] = float(r["per_eur"])
 
 
 def write_csv(path, cols, rows):
@@ -507,7 +615,7 @@ def demo_rows():
                             "basis_year": "2025", "source_url": "demo:synthetic"})
     for co, twh, s1, pt in (("DemoCo A", 6, 1.5, 40), ("DemoCo B", 20, 5.0, 30), ("DemoCo C", 2, 0.4, 60)):
         cost.append({"company": co, "fiscal_year": "2025", "energy_twh": str(twh), "gas_share_pct": "60",
-                     "scope1_mt_co2": str(s1), "free_allocation_pct": "70", "eu_production_share_pct": "55",
+                     "scope12_mt_co2": str(s1), "free_allocation_pct": "70", "eu_production_share_pct": "55",
                      "pass_through_pct": str(pt), "source_url": "demo:synthetic"})
     return fin, exp, cost
 
@@ -550,7 +658,37 @@ def run(fin_raw, exp_raw, cost_raw, db_path, out_dir):
         print("  " + " | ".join(cols))
         for r in risk:
             print("  " + " | ".join(str(r[c]) for c in cols))
+        sens = pass_through_sensitivity(conn)
+        scols = list(sens[0])
+        write_csv(out_dir / "margin_risk_sensitivity.csv", scols, [[r[c] for c in scols] for r in sens])
+        print(f"\n== margin_risk_sensitivity: pass-through {PASS_THROUGH_GRID} -> output/margin_risk_sensitivity.csv")
+    export_json(conn, out_dir / "dashboard_data.json", risk)
     conn.close()
+
+
+def export_json(conn, path, risk):
+    """One JSON file with everything the web dashboard needs."""
+    conn.row_factory = sqlite3.Row
+    q = lambda sql: [dict(r) for r in conn.execute(sql)]
+    data = {
+        "meta": {"market": MARKET, "scenario_2026_spike": SCENARIO_2026_SPIKE,
+                 "pass_through_grid": PASS_THROUGH_GRID},
+        "companies": q("SELECT name, country, business_model, is_focus FROM companies ORDER BY name"),
+        "segments": q("SELECT company, business_model, is_focus, segment, fiscal_year, net_sales_eur_m, "
+                      "adj_ebitda_eur_m, ebitda_margin_pct, capex_eur_m, scope, source_url, reported_currency "
+                      "FROM v_segment_years ORDER BY company, segment, fiscal_year"),
+        "exposure": q("SELECT c.name AS company, s.name AS segment, e.end_market, e.share_pct, e.basis, e.source_url "
+                      "FROM end_market_exposure e JOIN segments s ON s.segment_id = e.segment_id "
+                      "JOIN companies c ON c.company_id = s.company_id"),
+        "cost_drivers": q("SELECT c.name AS company, d.* FROM cost_drivers d JOIN companies c USING (company_id)"),
+        "queries": {name: q(sql) for name, (_, sql) in QUERIES.items()},
+        "margin_risk": risk,
+    }
+    conn.row_factory = None
+    for row in data["cost_drivers"]:
+        row.pop("company_id", None)
+    path.write_text(json.dumps(data, indent=1, default=str), encoding="utf-8")
+    print(f"\nDashboard data -> {path}")
 
 
 def main(argv=None):
@@ -569,6 +707,7 @@ def main(argv=None):
     if a.demo:
         run(*demo_rows(), a.db, a.out)
         return
+    load_fx(a.data / "fx_rates.csv")
     run(read_csv(a.data / "segment_financials.csv", FIN_COLS),
         read_csv(a.data / "end_market_exposure.csv", EXP_COLS),
         read_csv(a.data / "cost_drivers.csv", COST_COLS), a.db, a.out)

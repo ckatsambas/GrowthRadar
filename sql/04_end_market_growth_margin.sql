@@ -1,10 +1,12 @@
 -- Which end markets grow and earn the best margins? (radar input)
 -- Runs against chem_radar.db (built by chem_growth_radar_pipeline.py)
-WITH em AS (
+WITH e AS (
+    SELECT *, share_pct / sum(share_pct) OVER (PARTITION BY segment_id) AS w FROM end_market_exposure
+), em AS (
     SELECT e.end_market, f.fiscal_year,
-           sum(f.net_sales_eur_m  * e.share_pct / 100.0) AS sales,
-           sum(f.adj_ebitda_eur_m * e.share_pct / 100.0) AS ebitda
-    FROM end_market_exposure e
+           sum(f.net_sales_eur_m  * e.w) AS sales,
+           sum(f.adj_ebitda_eur_m * e.w) AS ebitda
+    FROM e
     JOIN segment_financials f ON f.segment_id = e.segment_id
     JOIN segments s           ON s.segment_id = e.segment_id
     WHERE s.name <> 'GROUP' AND f.adj_ebitda_eur_m IS NOT NULL

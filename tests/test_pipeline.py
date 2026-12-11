@@ -69,8 +69,8 @@ class DataHonesty(unittest.TestCase):
         for f in data.glob("*.csv"):
             with open(f, newline="", encoding="utf-8-sig") as fh:
                 for r in csv.DictReader(fh):
-                    self.assertFalse(r["company"].startswith("DemoCo"), f"{f.name}: demo row in real data")
-                    self.assertFalse(r["source_url"].startswith("demo:"), f"{f.name}: demo source in real data")
+                    self.assertFalse(r.get("company", "").startswith("DemoCo"), f"{f.name}: demo row in real data")
+                    self.assertFalse(r.get("source_url", "").startswith("demo:"), f"{f.name}: demo source in real data")
 
 
 class EndToEnd(unittest.TestCase):
@@ -84,7 +84,8 @@ class EndToEnd(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             _, out = self._run_demo(tmp)
             names = {f.stem for f in out.glob("*.csv")}
-            self.assertEqual(names, set(p.QUERIES) | {"margin_risk"})
+            self.assertEqual(names, set(p.QUERIES) | {"margin_risk", "margin_risk_sensitivity"})
+            self.assertTrue((out / "dashboard_data.json").exists())
 
     def test_demo_margins_match_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -127,6 +128,61 @@ class EndToEnd(unittest.TestCase):
                 rows = list(csv.DictReader(fh))
         self.assertEqual({(r["company"], r["fiscal_year"]) for r in rows},
                          {("Syensqo", "2024"), ("Syensqo", "2025")})
+
+
+class RealData(unittest.TestCase):
+    """Checks on the committed, sourced dataset."""
+    DATA = Path(__file__).resolve().parents[1] / "data"
+
+    def _run(self, tmp):
+        p.FX.clear()
+        p.load_fx(self.DATA / "fx_rates.csv")
+        db, out = Path(tmp) / "r.db", Path(tmp) / "out"
+        with redirect_stdout(io.StringIO()):
+            p.run(p.read_csv(self.DATA / "segment_financials.csv", p.FIN_COLS),
+                  p.read_csv(self.DATA / "end_market_exposure.csv", p.EXP_COLS),
+                  p.read_csv(self.DATA / "cost_drivers.csv", p.COST_COLS), db, out)
+        return sqlite3.connect(db)
+
+    def test_all_rows_load_and_coverage_checkpoint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            con = self._run(tmp)
+            n_fin = con.execute("SELECT count(*) FROM segment_financials").fetchone()[0]
+            covered = con.execute("""SELECT count(DISTINCT s.company_id) FROM segments s
+                JOIN segment_financials f USING (segment_id) WHERE s.name='GROUP'
+                GROUP BY f.fiscal_year""").fetchall()
+            con.close()
+        with open(self.DATA / "segment_financials.csv") as fh:
+            self.assertEqual(n_fin, sum(1 for _ in fh) - 1)          # no rejected rows
+        self.assertTrue(all(c >= 8 for (c,) in covered))           # >= 8/10 per year
+
+    def test_fx_conversion(self):
+        p.FX.clear(); p.load_fx(self.DATA / "fx_rates.csv")
+        row, errs = p.validate_fin({**GOOD_FIN, "company": "Clariant", "net_sales_eur_m": "3915",
+                                    "adj_ebitda_eur_m": "697", "currency": "CHF"})
+        self.assertEqual(errs, [])
+        self.assertAlmostEqual(row["sales"], 3915 / 0.9370, delta=0.1)
+
+    def test_segments_sum_close_to_group(self):
+        """Segment sales should not exceed group sales by more than 2% (no double counting)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            con = self._run(tmp)
+            rows = con.execute("""
+                SELECT company, fiscal_year,
+                       sum(CASE WHEN segment <> 'GROUP' THEN net_sales_eur_m END),
+                       max(CASE WHEN segment = 'GROUP' THEN net_sales_eur_m END)
+                FROM v_segment_years GROUP BY company, fiscal_year""").fetchall()
+            con.close()
+        for company, year, seg, grp in rows:
+            self.assertLessEqual(seg, grp * 1.02, f"{company} {year}")
+
+    def test_syensqo_seed_matches_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            con = self._run(tmp)
+            r = con.execute("""SELECT net_sales_eur_m, adj_ebitda_eur_m FROM v_segment_years
+                WHERE company='Syensqo' AND segment='GROUP' AND fiscal_year=2025""").fetchone()
+            con.close()
+        self.assertEqual(r, (5762.0, 1187.0))
 
 
 if __name__ == "__main__":
