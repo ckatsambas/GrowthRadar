@@ -1,0 +1,95 @@
+company_id,segment,fiscal_year,net_sales_eur_m,adj_ebitda_eur_m,capex_eur_m,reported_currency,scope,source_url
+1,GROUP,2025,5762.0,1187.0,563.0,EUR,continuing ops excl. Oil & Gas; underlying EBITDA; capex per financial report reconciliation,https://ml-eu.globenewswire.com/Resource/Download/7dc4149f-189d-4cda-a0aa-9c175fa70466
+1,GROUP,2024,6162.0,1385.0,671.0,EUR,continuing ops excl. Oil & Gas; underlying EBITDA; capex per financial report reconciliation,https://ml-eu.globenewswire.com/Resource/Download/7dc4149f-189d-4cda-a0aa-9c175fa70466
+1,Materials,2025,3473.0,986.0,,EUR,underlying EBITDA,https://ml-eu.globenewswire.com/Resource/Download/7dc4149f-189d-4cda-a0aa-9c175fa70466
+1,Materials,2024,3772.0,1185.0,,EUR,underlying EBITDA,https://ml-eu.globenewswire.com/Resource/Download/7dc4149f-189d-4cda-a0aa-9c175fa70466
+1,Performance & Care,2025,2008.0,358.0,,EUR,underlying EBITDA; under strategic review since May 2026,https://ml-eu.globenewswire.com/Resource/Download/7dc4149f-189d-4cda-a0aa-9c175fa70466
+1,Performance & Care,2024,2070.0,407.0,,EUR,underlying EBITDA; under strategic review since May 2026,https://ml-eu.globenewswire.com/Resource/Download/7dc4149f-189d-4cda-a0aa-9c175fa70466
+1,Other Solutions,2025,281.0,24.0,,EUR,underlying EBITDA,https://ml-eu.globenewswire.com/Resource/Download/7dc4149f-189d-4cda-a0aa-9c175fa70466
+1,Other Solutions,2024,321.0,22.0,,EUR,underlying EBITDA,https://ml-eu.globenewswire.com/Resource/Download/7dc4149f-189d-4cda-a0aa-9c175fa70466
+2,GROUP,2025,4262.0,881.0,292.0,EUR,underlying; continuing ops,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,GROUP,2024,4686.0,1052.0,355.0,EUR,underlying; continuing ops,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Basic Chemicals,2025,2630.0,614.0,,EUR,underlying,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Basic Chemicals,2024,2842.0,786.0,234.0,EUR,underlying,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Performance Chemicals,2025,1632.0,307.0,,EUR,underlying,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Performance Chemicals,2024,1834.0,324.0,90.0,EUR,underlying,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+3,GROUP,2025,9068.0,1251.0,636.0,EUR,EBITDA (APM); capex = intangible + PP&E additions,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,GROUP,2024,9544.0,1532.0,761.0,EUR,EBITDA (APM); capex = intangible + PP&E additions,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Adhesive Solutions,2025,2737.0,365.0,,EUR,EBITDA,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Adhesive Solutions,2024,2722.0,412.0,,EUR,EBITDA,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Advanced Materials,2025,3441.0,616.0,,EUR,EBITDA,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Advanced Materials,2024,3562.0,707.0,,EUR,EBITDA,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Coating Solutions,2025,2176.0,194.0,,EUR,EBITDA,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Coating Solutions,2024,2455.0,301.0,,EUR,EBITDA,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Intermediates,2025,681.0,162.0,,EUR,EBITDA,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Intermediates,2024,768.0,198.0,,EUR,EBITDA,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+4,GROUP,2025,14069.0,1874.0,748.0,EUR,adjusted EBITDA,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,GROUP,2024,15157.0,2065.0,840.0,EUR,adjusted EBITDA,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Custom Solutions,2025,5492.0,909.0,,EUR,adjusted EBITDA,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Custom Solutions,2024,5737.0,978.0,,EUR,adjusted EBITDA,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Advanced Technologies,2025,5973.0,944.0,,EUR,adjusted EBITDA,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Advanced Technologies,2024,6089.0,1023.0,,EUR,adjusted EBITDA,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Infrastructure,2025,2449.0,213.0,,EUR,adjusted EBITDA; incl. C4 (Oxeno),https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Infrastructure,2024,3146.0,275.0,,EUR,adjusted EBITDA; incl. C4 (Oxeno),https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Other,2025,155.0,-192.0,,EUR,adjusted EBITDA; corporate/other,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Other,2024,185.0,-211.0,,EUR,adjusted EBITDA; corporate/other,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+5,GROUP,2025,59657.0,6554.0,,EUR,EBITDA before special items; excl. discontinued coatings,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,GROUP,2024,61444.0,7240.0,,EUR,EBITDA before special items; excl. discontinued coatings,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Chemicals,2025,10055.0,853.0,,EUR,EBITDA bsi,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Chemicals,2024,10838.0,1342.0,,EUR,EBITDA bsi,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Materials,2025,12742.0,1575.0,,EUR,EBITDA bsi,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Materials,2024,13510.0,1805.0,,EUR,EBITDA bsi,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Industrial Solutions,2025,8594.0,1200.0,,EUR,EBITDA bsi; 2024 restated (catalysts),https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Industrial Solutions,2024,9223.0,1437.0,,EUR,EBITDA bsi; 2024 restated (catalysts),https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Nutrition & Care,2025,6509.0,649.0,,EUR,EBITDA bsi,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Nutrition & Care,2024,6729.0,814.0,,EUR,EBITDA bsi,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Surface Technologies,2025,8967.0,800.0,,EUR,EBITDA bsi; 2024 restated,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Surface Technologies,2024,8055.0,470.0,,EUR,EBITDA bsi; 2024 restated,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Agricultural Solutions,2025,9587.0,2081.0,,EUR,EBITDA bsi,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Agricultural Solutions,2024,9798.0,1938.0,,EUR,EBITDA bsi,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Other,2025,3202.0,-604.0,,EUR,EBITDA bsi,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Other,2024,3290.0,-567.0,,EUR,EBITDA bsi,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+6,GROUP,2025,5673.0,510.0,,EUR,EBITDA pre exceptionals; Urethane Systems sold 1 Apr 2025,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,GROUP,2024,6366.0,614.0,,EUR,EBITDA pre exceptionals; Urethane Systems sold 1 Apr 2025,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Specialty Additives,2025,2056.0,201.0,,EUR,EBITDA pre exceptionals,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Specialty Additives,2024,2209.0,227.0,,EUR,EBITDA pre exceptionals,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Advanced Intermediates,2025,1653.0,128.0,,EUR,EBITDA pre exceptionals,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Advanced Intermediates,2024,1804.0,210.0,,EUR,EBITDA pre exceptionals,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Consumer Protection,2025,1889.0,290.0,,EUR,EBITDA pre exceptionals,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Consumer Protection,2024,2081.0,286.0,,EUR,EBITDA pre exceptionals,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+7,GROUP,2025,3562.0,847.0,310.0,EUR,revenues excl. metal; adjusted EBITDA; 2024 restated,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,GROUP,2024,3461.0,763.0,555.0,EUR,revenues excl. metal; adjusted EBITDA; 2024 restated,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Catalysis,2025,1668.0,450.0,65.0,EUR,revenues excl. metal; adjusted EBITDA,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Catalysis,2024,1666.0,431.0,78.0,EUR,revenues excl. metal; adjusted EBITDA,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Recycling,2025,947.0,371.0,58.0,EUR,revenues excl. metal; adjusted EBITDA,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Recycling,2024,899.0,370.0,86.0,EUR,revenues excl. metal; adjusted EBITDA,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Specialty Materials,2025,558.0,108.0,28.0,EUR,revenues excl. metal; adjusted EBITDA,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Specialty Materials,2024,536.0,97.0,26.0,EUR,revenues excl. metal; adjusted EBITDA,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Battery Materials Solutions,2025,436.0,-21.0,124.0,EUR,revenues excl. metal; adjusted EBITDA,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Battery Materials Solutions,2024,395.0,-49.0,307.0,EUR,revenues excl. metal; adjusted EBITDA,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+8,GROUP,2025,5485.3,426.7,465.9,EUR,reported EBITDA incl. EUR 102.6m restructuring (2025); no adjusted figure in segment note,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,GROUP,2024,5721.8,743.6,709.4,EUR,reported EBITDA incl. EUR 102.6m restructuring (2025); no adjusted figure in segment note,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Silicones,2025,2733.2,335.7,201.9,EUR,EBITDA; total sales,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Silicones,2024,2805.3,340.9,266.3,EUR,EBITDA; total sales,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Polymers,2025,1378.5,158.3,55.2,EUR,EBITDA; total sales,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Polymers,2024,1463.3,194.4,75.4,EUR,EBITDA; total sales,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Biosolutions,2025,360.4,20.7,26.3,EUR,EBITDA; total sales,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Biosolutions,2024,374.9,35.1,49.3,EUR,EBITDA; total sales,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Polysilicon,2025,882.9,96.2,96.3,EUR,EBITDA; total sales,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Polysilicon,2024,949.2,193.4,199.7,EUR,EBITDA; total sales,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+9,GROUP,2025,4178.2,743.9,,CHF,EBITDA before exceptional items; reported in CHF,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,GROUP,2024,4358.6,696.0,,CHF,EBITDA before exceptional items; reported in CHF,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Care Chemicals,2025,2254.0,434.4,,CHF,EBITDA b.e.i.; CHF,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Care Chemicals,2024,2353.6,428.3,,CHF,EBITDA b.e.i.; CHF,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Catalysts,2025,870.9,181.4,,CHF,EBITDA b.e.i.; CHF,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Catalysts,2024,926.9,161.7,,CHF,EBITDA b.e.i.; CHF,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Adsorbents & Additives,2025,1053.4,180.4,,CHF,EBITDA b.e.i.; CHF,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Adsorbents & Additives,2024,1078.1,170.1,,CHF,EBITDA b.e.i.; CHF,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+10,GROUP,2025,1983.3,462.8,,GBP,adjusted EBITDA; reported in GBP,https://croda.com/en-gb/media-hub/news/general/2025-full-year-results
+10,GROUP,2024,1923.1,446.8,,GBP,adjusted EBITDA; reported in GBP,https://croda.com/en-gb/media-hub/news/general/2025-full-year-results
+10,Consumer Care,2025,1135.2,,,GBP,"sales only (Croda reports operating profit, not EBITDA, by segment); GBP",https://www.croda.com/en-gb/investors/annual-report/2025/finance-review-2025
+10,Consumer Care,2024,1086.7,,,GBP,"sales only (Croda reports operating profit, not EBITDA, by segment); GBP",https://www.croda.com/en-gb/investors/annual-report/2025/finance-review-2025
+10,Life Sciences,2025,621.1,,,GBP,sales only; GBP,https://www.croda.com/en-gb/investors/annual-report/2025/finance-review-2025
+10,Life Sciences,2024,595.7,,,GBP,sales only; GBP,https://www.croda.com/en-gb/investors/annual-report/2025/finance-review-2025
+10,Industrial Specialties,2025,227.0,,,GBP,sales only; GBP,https://www.croda.com/en-gb/investors/annual-report/2025/finance-review-2025
+10,Industrial Specialties,2024,240.7,,,GBP,sales only; GBP,https://www.croda.com/en-gb/investors/annual-report/2025/finance-review-2025

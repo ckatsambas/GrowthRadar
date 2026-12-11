@@ -1,0 +1,136 @@
+company_id,segment,end_market,share_pct,basis,source_url
+1,Materials,AEROSPACE_DEFENCE,34.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Materials,AUTOMOTIVE_EV,23.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Materials,ELECTRONICS_SEMIS,13.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Materials,CONSTRUCTION,5.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Materials,ENERGY_RESOURCES,6.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Materials,CONSUMER_CARE,10.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Materials,AGRO_FOOD,4.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Materials,INDUSTRIAL,7.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Performance & Care,AUTOMOTIVE_EV,4.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Performance & Care,ELECTRONICS_SEMIS,1.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Performance & Care,CONSTRUCTION,12.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Performance & Care,ENERGY_RESOURCES,24.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Performance & Care,CONSUMER_CARE,20.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Performance & Care,AGRO_FOOD,20.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Performance & Care,INDUSTRIAL,19.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Other Solutions,ELECTRONICS_SEMIS,3.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Other Solutions,CONSUMER_CARE,29.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Other Solutions,AGRO_FOOD,26.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+1,Other Solutions,INDUSTRIAL,42.0,REPORTED,https://www.syensqo.com/sites/g/files/alwlxe161/files/2026-03/2025Q4-Financial-Report-FINAL.pdf
+2,Basic Chemicals,CONSTRUCTION,30.0,ESTIMATE,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Basic Chemicals,INDUSTRIAL,35.0,ESTIMATE,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Basic Chemicals,CONSUMER_CARE,10.0,ESTIMATE,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Basic Chemicals,AGRO_FOOD,10.0,ESTIMATE,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Basic Chemicals,ELECTRONICS_SEMIS,5.0,ESTIMATE,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Basic Chemicals,HEALTHCARE,5.0,ESTIMATE,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Basic Chemicals,ENERGY_RESOURCES,5.0,ESTIMATE,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Performance Chemicals,AUTOMOTIVE_EV,35.0,ESTIMATE,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Performance Chemicals,INDUSTRIAL,30.0,ESTIMATE,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Performance Chemicals,CONSUMER_CARE,15.0,ESTIMATE,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Performance Chemicals,AGRO_FOOD,10.0,ESTIMATE,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+2,Performance Chemicals,ELECTRONICS_SEMIS,10.0,ESTIMATE,https://ml-eu.globenewswire.com/Resource/Download/d9a19e48-827b-44d2-8f64-cc0bd67d694d
+3,Adhesive Solutions,CONSTRUCTION,45.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Adhesive Solutions,CONSUMER_CARE,25.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Adhesive Solutions,INDUSTRIAL,20.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Adhesive Solutions,AUTOMOTIVE_EV,10.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Advanced Materials,AUTOMOTIVE_EV,20.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Advanced Materials,BATTERIES,10.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Advanced Materials,ELECTRONICS_SEMIS,10.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Advanced Materials,CONSUMER_CARE,20.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Advanced Materials,INDUSTRIAL,25.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Advanced Materials,ENERGY_RESOURCES,10.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Advanced Materials,HEALTHCARE,5.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Coating Solutions,CONSTRUCTION,55.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Coating Solutions,INDUSTRIAL,35.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Coating Solutions,CONSUMER_CARE,10.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Intermediates,INDUSTRIAL,70.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+3,Intermediates,CONSTRUCTION,30.0,ESTIMATE,https://www.businesswire.com/news/home/20260225543765/en/ARKEMA-Full-Year-2025-Results
+4,Custom Solutions,HEALTHCARE,25.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Custom Solutions,CONSUMER_CARE,25.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Custom Solutions,INDUSTRIAL,25.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Custom Solutions,CONSTRUCTION,15.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Custom Solutions,AUTOMOTIVE_EV,10.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Advanced Technologies,AGRO_FOOD,30.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Advanced Technologies,AUTOMOTIVE_EV,20.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Advanced Technologies,INDUSTRIAL,25.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Advanced Technologies,CONSTRUCTION,10.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Advanced Technologies,ELECTRONICS_SEMIS,5.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Advanced Technologies,CONSUMER_CARE,10.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Infrastructure,INDUSTRIAL,70.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Infrastructure,ENERGY_RESOURCES,30.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+4,Other,OTHER,100.0,ESTIMATE,https://www.evonik.com/content/dam/evonik/documents/260304_Evonik%20-%20Financials%20Q4%202025.pdf
+5,Chemicals,INDUSTRIAL,80.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Chemicals,AUTOMOTIVE_EV,5.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Chemicals,CONSUMER_CARE,5.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Chemicals,CONSTRUCTION,10.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Materials,AUTOMOTIVE_EV,35.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Materials,CONSTRUCTION,25.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Materials,CONSUMER_CARE,15.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Materials,INDUSTRIAL,20.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Materials,ELECTRONICS_SEMIS,5.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Industrial Solutions,INDUSTRIAL,40.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Industrial Solutions,CONSTRUCTION,25.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Industrial Solutions,AUTOMOTIVE_EV,15.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Industrial Solutions,ENERGY_RESOURCES,10.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Industrial Solutions,ELECTRONICS_SEMIS,10.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Nutrition & Care,CONSUMER_CARE,50.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Nutrition & Care,AGRO_FOOD,30.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Nutrition & Care,HEALTHCARE,20.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Surface Technologies,AUTOMOTIVE_EV,60.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Surface Technologies,BATTERIES,15.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Surface Technologies,ENERGY_RESOURCES,25.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Agricultural Solutions,AGRO_FOOD,100.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+5,Other,OTHER,100.0,ESTIMATE,https://report.basf.com/2025/en/_assets/downloads/business-review-by-segment-basf-ar25.pdf
+6,Specialty Additives,AUTOMOTIVE_EV,30.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Specialty Additives,CONSTRUCTION,20.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Specialty Additives,ELECTRONICS_SEMIS,10.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Specialty Additives,INDUSTRIAL,40.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Advanced Intermediates,CONSTRUCTION,30.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Advanced Intermediates,AGRO_FOOD,25.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Advanced Intermediates,INDUSTRIAL,35.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Advanced Intermediates,AUTOMOTIVE_EV,10.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Consumer Protection,AGRO_FOOD,30.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Consumer Protection,CONSUMER_CARE,30.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Consumer Protection,HEALTHCARE,15.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Consumer Protection,INDUSTRIAL,15.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+6,Consumer Protection,ENERGY_RESOURCES,10.0,ESTIMATE,https://lanxess.com/en/media/press-releases/2026/03/lanxess-expects-business-to-pick-up-in-the-second-half-of-2026-at-the-earliest
+7,Catalysis,AUTOMOTIVE_EV,85.0,ESTIMATE,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Catalysis,INDUSTRIAL,10.0,ESTIMATE,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Catalysis,ENERGY_RESOURCES,5.0,ESTIMATE,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Recycling,ENERGY_RESOURCES,60.0,ESTIMATE,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Recycling,INDUSTRIAL,25.0,ESTIMATE,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Recycling,ELECTRONICS_SEMIS,15.0,ESTIMATE,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Specialty Materials,ELECTRONICS_SEMIS,40.0,ESTIMATE,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Specialty Materials,AEROSPACE_DEFENCE,15.0,ESTIMATE,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Specialty Materials,INDUSTRIAL,30.0,ESTIMATE,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Specialty Materials,ENERGY_RESOURCES,15.0,ESTIMATE,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+7,Battery Materials Solutions,BATTERIES,100.0,ESTIMATE,https://www.umicore.com/files/secure-documents/7893839e-71dc-414a-b5ec-1aa47454a114.pdf
+8,Silicones,CONSTRUCTION,25.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Silicones,AUTOMOTIVE_EV,15.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Silicones,ELECTRONICS_SEMIS,15.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Silicones,CONSUMER_CARE,20.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Silicones,INDUSTRIAL,20.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Silicones,HEALTHCARE,5.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Polymers,CONSTRUCTION,70.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Polymers,CONSUMER_CARE,15.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Polymers,INDUSTRIAL,15.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Biosolutions,HEALTHCARE,60.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Biosolutions,AGRO_FOOD,40.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Polysilicon,ELECTRONICS_SEMIS,50.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+8,Polysilicon,ENERGY_RESOURCES,50.0,ESTIMATE,https://reports.wacker.com/2025/annual-report/financial-statements/segment-information/divisions.html
+9,Care Chemicals,CONSUMER_CARE,55.0,ESTIMATE,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Care Chemicals,AGRO_FOOD,15.0,ESTIMATE,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Care Chemicals,INDUSTRIAL,15.0,ESTIMATE,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Care Chemicals,ENERGY_RESOURCES,15.0,ESTIMATE,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Catalysts,INDUSTRIAL,70.0,ESTIMATE,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Catalysts,ENERGY_RESOURCES,30.0,ESTIMATE,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Adsorbents & Additives,INDUSTRIAL,35.0,ESTIMATE,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Adsorbents & Additives,ENERGY_RESOURCES,20.0,ESTIMATE,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Adsorbents & Additives,ELECTRONICS_SEMIS,15.0,ESTIMATE,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Adsorbents & Additives,AUTOMOTIVE_EV,15.0,ESTIMATE,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+9,Adsorbents & Additives,CONSUMER_CARE,15.0,ESTIMATE,https://www.clariant.com/-/media/Files/Corporate/News/2026/02/CLARIANT-MEDIA-RELEASE-Q4_FY_2025.pdf
+10,Consumer Care,CONSUMER_CARE,100.0,ESTIMATE,https://www.croda.com/en-gb/investors/annual-report/2025/finance-review-2025
+10,Life Sciences,HEALTHCARE,50.0,ESTIMATE,https://www.croda.com/en-gb/investors/annual-report/2025/finance-review-2025
+10,Life Sciences,AGRO_FOOD,50.0,ESTIMATE,https://www.croda.com/en-gb/investors/annual-report/2025/finance-review-2025
+10,Industrial Specialties,INDUSTRIAL,100.0,ESTIMATE,https://www.croda.com/en-gb/investors/annual-report/2025/finance-review-2025

@@ -662,11 +662,11 @@ def run(fin_raw, exp_raw, cost_raw, db_path, out_dir):
         scols = list(sens[0])
         write_csv(out_dir / "margin_risk_sensitivity.csv", scols, [[r[c] for c in scols] for r in sens])
         print(f"\n== margin_risk_sensitivity: pass-through {PASS_THROUGH_GRID} -> output/margin_risk_sensitivity.csv")
-    export_json(conn, out_dir / "dashboard_data.json", risk)
+    export_json(conn, out_dir / "dashboard_data.json", risk, sens if risk else [])
     conn.close()
 
 
-def export_json(conn, path, risk):
+def export_json(conn, path, risk, sensitivity=()):
     """One JSON file with everything the web dashboard needs."""
     conn.row_factory = sqlite3.Row
     q = lambda sql: [dict(r) for r in conn.execute(sql)]
@@ -683,6 +683,7 @@ def export_json(conn, path, risk):
         "cost_drivers": q("SELECT c.name AS company, d.* FROM cost_drivers d JOIN companies c USING (company_id)"),
         "queries": {name: q(sql) for name, (_, sql) in QUERIES.items()},
         "margin_risk": risk,
+        "sensitivity": list(sensitivity),
     }
     conn.row_factory = None
     for row in data["cost_drivers"]:

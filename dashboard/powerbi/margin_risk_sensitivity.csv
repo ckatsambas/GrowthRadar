@@ -1,0 +1,25 @@
+company,pass_through_pct,p95_hit_eur_m,ebitda_at_risk_pct,spike_2026_pct_ebitda
+Lanxess,20,136.4,26.7,12.4
+Wacker Chemie,20,95.2,22.3,10.3
+Evonik,20,338.0,18.0,8.5
+BASF,20,1174.6,17.9,8.4
+Arkema,20,118.7,9.5,4.5
+Syensqo,20,53.8,4.5,2.1
+Umicore,20,37.0,4.4,2.0
+Croda,20,12.3,2.7,1.3
+Lanxess,50,85.2,16.7,7.8
+Wacker Chemie,50,59.5,13.9,6.4
+Evonik,50,211.3,11.3,5.3
+BASF,50,734.1,11.2,5.3
+Arkema,50,74.2,5.9,2.8
+Syensqo,50,33.6,2.8,1.3
+Umicore,50,23.1,2.7,1.3
+Croda,50,7.7,1.7,0.8
+Lanxess,80,34.1,6.7,3.1
+Wacker Chemie,80,23.8,5.6,2.6
+Evonik,80,84.5,4.5,2.1
+BASF,80,293.6,4.5,2.1
+Arkema,80,29.7,2.4,1.1
+Syensqo,80,13.5,1.1,0.5
+Umicore,80,9.3,1.1,0.5
+Croda,80,3.1,0.7,0.3

@@ -8,3 +8,4 @@ output/*
 .DS_Store
 ~$*
 *.pbix.bak
+site/

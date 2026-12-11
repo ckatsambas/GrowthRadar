@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Radar — European specialty chemicals, focus Syensqo</title>
+<meta name="claude:search" content="Interactive dashboard comparing ten European chemical companies on EBITDA margin, growth, end markets and exposure to gas and carbon prices, with Syensqo highlighted in violet against grey peers. Tabs for a scorecard, an end-market bubble chart, what-if sliders for energy price shocks, a segment league table and sources. A peer benchmarking or equity-research style dashboard.">
+<meta name="description" content="Ten European specialty chemical companies compared on growth, margin, end markets and energy exposure, with Syensqo as the focus case.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css">
+<style>
+:root{
+  --page:#F4F6F8; --panel:#FFFFFF; --ink:#16202A; --ink-2:#4A5763; --ink-3:#6B7783;
+  --rule:#DCE2E7; --grid:#E8ECEF; --peer:#6A8197; --peer-soft:#C9D3DC; --focus:#5B3FD1; --focus-soft:#E6E1FA;
+  --up:#1D7A55; --down:#B4442F;
+  --font:"Schibsted Grotesk Variable","Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --page:#182027; --panel:#1F2830; --ink:#EEF2F5; --ink-2:#B9C3CC; --ink-3:#8E9BA6;
+  --rule:#33404B; --grid:#2A3540; --peer:#6F8AA3; --peer-soft:#3A4855; --focus:#8F7BFF; --focus-soft:#2E2A52;
+  --up:#4FC08D; --down:#F0846E;
+}}
+:root[data-theme=dark]{--page:#182027; --panel:#1F2830; --ink:#EEF2F5; --ink-2:#B9C3CC; --ink-3:#8E9BA6;
+  --rule:#33404B; --grid:#2A3540; --peer:#6F8AA3; --peer-soft:#3A4855; --focus:#8F7BFF; --focus-soft:#2E2A52;
+  --up:#4FC08D; --down:#F0846E;}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.55 var(--font);font-feature-settings:"tnum" 1}
+a{color:var(--focus);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+
+/* masthead */
+header.mast{padding:40px 0 0}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.01em}
+.brand span{font-size:14px;color:var(--ink-3)}
+.question{font-size:clamp(28px,4.2vw,46px);line-height:1.08;font-weight:640;letter-spacing:-.022em;max-width:20ch;margin:28px 0 14px}
+.lede{max-width:64ch;color:var(--ink-2);margin:0 0 28px;font-size:17px}
+
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--rule)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{display:block;padding:14px 14px 12px;color:var(--ink-2);text-decoration:none;font-weight:560;font-size:15px;white-space:nowrap;border-bottom:3px solid transparent}
+nav.tabs a[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--focus)}
+nav.tabs a:hover{color:var(--ink)}
+
+main section{display:none;padding:36px 0 64px}
+main section.on{display:block}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.012em;margin:0 0 6px;font-weight:650}
+h3{font-size:17px;margin:0 0 4px;font-weight:640}
+.sub{color:var(--ink-2);margin:0 0 22px;max-width:70ch}
+.note{font-size:13px;color:var(--ink-3);max-width:80ch}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:22px 22px 18px}
+.panel + .panel{margin-top:22px}
+.grid2 > .panel + .panel{margin-top:0}
+.grid2 + .panel,.panel + .grid2{margin-top:22px}
+#syn-kpis td{white-space:normal}
+#syn-kpis td:last-child{font-weight:560}
+@media (max-width:880px){.grid2{grid-template-columns:1fr}.wrap{padding:0 18px}}
+
+/* answer strip */
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:0 0 34px}
+.answers div{padding:18px 20px 18px 0}
+.answers div + div{padding-left:20px;border-left:1px solid var(--rule)}
+.answers b{display:block;font-size:30px;line-height:1.1;font-weight:660;letter-spacing:-.02em}
+.answers b.f{color:var(--focus)}
+.answers span{font-size:14px;color:var(--ink-2)}
+@media (max-width:700px){.answers{grid-template-columns:1fr}.answers div + div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}}
+
+/* controls */
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.seg button{font:inherit;font-size:14px;padding:6px 14px;border:0;background:var(--panel);color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.ctrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 24px;margin:0 0 22px}
+@media (max-width:880px){.ctrl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ctrl label{display:block;font-size:14px;color:var(--ink-2)}
+.ctrl output{display:block;font-size:20px;font-weight:640;color:var(--ink);margin:2px 0 4px}
+input[type=range]{width:100%;accent-color:var(--focus)}
+select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+button.reset{font:inherit;font-size:14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+
+/* charts */
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink-2);font-family:var(--font);font-size:13px}
+svg .lab{fill:var(--ink);font-weight:520}
+svg .lab.f{fill:var(--focus);font-weight:680}
+svg .val{fill:var(--ink-2)}
+svg .val.f{fill:var(--focus);font-weight:650}
+svg .gridl{stroke:var(--grid);stroke-width:1}
+svg .axis{stroke:var(--rule)}
+svg .peer{fill:var(--peer)}
+svg .focus{fill:var(--focus)}
+svg .ghost{fill:none;stroke:var(--ink-3);stroke-width:2}
+svg .hit{fill:transparent;cursor:default}
+svg .med{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin:4px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.legend i.tick{width:3px;height:14px;border-radius:0;background:var(--ink-3)}
+.legend i.dash{width:16px;height:0;border-top:2px dashed var(--ink);border-radius:0;vertical-align:3px}
+
+#tip{position:fixed;pointer-events:none;z-index:20;background:var(--ink);color:var(--page);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:260px;opacity:0;transition:opacity .08s}
+#tip b{font-weight:650}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;color:var(--ink-2);text-align:right;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+tr.f td{color:var(--focus);font-weight:640}
+td.pos{color:var(--up)} td.neg{color:var(--down)}
+.tablewrap{overflow-x:auto}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--ink-2);font-size:14px}
+
+/* deep dive */
+.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:8px}
+@media (max-width:880px){.moves{grid-template-columns:1fr}}
+.move{border-top:3px solid var(--focus);padding-top:14px}
+.move p{margin:6px 0 10px;color:var(--ink-2);font-size:15px}
+.move .kpi{font-size:14px;color:var(--ink)}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--focus-soft);color:var(--focus);font-weight:600}
+.chip.est{background:var(--grid);color:var(--ink-2)}
+
+footer{border-top:1px solid var(--rule);padding:22px 0 40px;font-size:13px;color:var(--ink-3)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <div class="brand"><h1>Growth Radar</h1><span>European specialty chemicals · focus case Syensqo · data FY2024–FY2025</span></div>
+    <p class="question">Where does Syensqo make money, and where should its next euro go?</p>
+    <p class="lede">Ten listed European chemical companies, compared on reported segment results, end-market exposure and their exposure to European gas and carbon prices. Every figure links back to a company report.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Dashboard pages">
+  <div class="wrap" role="tablist">
+    <a href="#scorecard" role="tab" id="t-scorecard" aria-controls="p-scorecard">Scorecard</a>
+    <a href="#markets" role="tab" id="t-markets" aria-controls="p-markets">End markets</a>
+    <a href="#energy" role="tab" id="t-energy" aria-controls="p-energy">Energy &amp; carbon</a>
+    <a href="#syensqo" role="tab" id="t-syensqo" aria-controls="p-syensqo">Syensqo</a>
+    <a href="#method" role="tab" id="t-method" aria-controls="p-method">Method &amp; sources</a>
+  </div>
+</nav>
+
+<main class="wrap">
+<!-- SCORECARD -->
+<section id="p-scorecard" role="tabpanel" aria-labelledby="t-scorecard">
+  <div class="answers" id="answers"></div>
+  <div class="grid2">
+    <div class="panel">
+      <h2>EBITDA margin, FY2025</h2>
+      <p class="sub" style="margin-bottom:10px">Each company's own adjusted EBITDA as a share of sales. The tick shows FY2024.</p>
+      <div class="legend"><span><i style="background:var(--focus)"></i>Syensqo</span><span><i style="background:var(--peer)"></i>Peers</span><span><i class="tick"></i>FY2024</span><span><i class="dash"></i>Peer median</span></div>
+      <div id="ladder"></div>
+    </div>
+    <div class="panel">
+      <h2>Does specialisation pay?</h2>
+      <p class="sub">Average margin by business model, FY2025. The range inside "specialty" is wider than the gap between models.</p>
+      <div id="models"></div>
+      <p class="note">Business-model labels are an analyst classification. Specialty: Syensqo, Arkema, Evonik, Lanxess, Clariant, Croda. Diversified: BASF, Wacker. Solvay (soda ash, peroxides) and Umicore (catalysis, recycling) stand alone.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Scorecard</h2>
+    <div class="seg" role="group" aria-label="Year"><button aria-pressed="true" data-y="2025">FY2025</button><button aria-pressed="false" data-y="2024">FY2024</button></div>
+    <div class="tablewrap"><table id="scoretable"></table></div>
+    <p class="note">Clariant (CHF) and Croda (GBP) converted at ECB annual-average rates, so their euro growth includes currency effects. Wacker's EBITDA includes €102.6m of 2025 restructuring.</p>
+  </div>
+</section>
+
+<!-- END MARKETS -->
+<section id="p-markets" role="tabpanel" aria-labelledby="t-markets">
+  <h2>Which end markets still grow, and which pay?</h2>
+  <p class="sub">Segment results reallocated to eleven end markets by each segment's sales mix. Circle area is FY2025 sales across the ten companies.</p>
+  <div class="grid2">
+    <div class="panel"><div id="radar"></div>
+      <p class="note">Only Syensqo publishes its end-market mix by segment; the other nine are mapped from their segment descriptions and labelled as estimates. Growth applies the 2025 mix to both years. Aerospace &amp; defence rests on two segments.</p></div>
+    <div class="panel">
+      <h3>End-market mix by company</h3>
+      <p class="sub" style="margin-bottom:12px">Share of FY2025 sales.</p>
+      <label class="note" for="mixco" style="display:block;margin-bottom:6px">Company</label>
+      <select id="mixco"></select> <span id="mixbasis"></span>
+      <div id="mix" style="margin-top:14px"></div>
+    </div>
+  </div>
+  <div class="panel"><h3>End-market table</h3><div class="tablewrap"><table id="emtable"></table></div></div>
+</section>
+
+<!-- ENERGY -->
+<section id="p-energy" role="tabpanel" aria-labelledby="t-energy">
+  <h2>Who is exposed to European gas and carbon?</h2>
+  <p class="sub">Move the sliders to test a price shock. The bars show the unhedged hit to FY2025 EBITDA. Defaults reproduce the 2026 gas spike: TTF up from about €30 to €76.70/MWh.</p>
+  <div class="panel">
+    <div class="ctrl">
+      <div><label for="s-ttf">Gas price change (TTF)</label><output id="o-ttf"></output><input id="s-ttf" type="range" min="-40" max="100" step="0.5"></div>
+      <div><label for="s-eua">Carbon price change (EUA)</label><output id="o-eua"></output><input id="s-eua" type="range" min="-50" max="80" step="0.5"></div>
+      <div><label for="s-pt">Cost passed to customers</label><output id="o-pt"></output><input id="s-pt" type="range" min="0" max="100" step="5"></div>
+      <div><label for="s-free">Free carbon allowances</label><output id="o-free"></output><input id="s-free" type="range" min="0" max="100" step="5"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+      <div class="legend" style="margin:0"><span><i style="background:var(--focus)"></i>Syensqo</span><span><i style="background:var(--peer)"></i>Peers</span></div>
+      <button class="reset" id="reset">Reset to 2026 spike</button>
+    </div>
+    <div id="whatif"></div>
+    <p class="note" id="whatifnote"></p>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>EBITDA-at-risk, Monte Carlo</h3>
+      <p class="sub" style="margin-bottom:10px">95th-percentile one-year hit from 20,000 correlated gas and carbon price paths, as a share of EBITDA.</p>
+      <div class="seg" role="group" aria-label="Pass-through"><button data-pt="20" aria-pressed="false">20% pass-through</button><button data-pt="50" aria-pressed="true">50%</button><button data-pt="80" aria-pressed="false">80%</button></div>
+      <div id="mc"></div>
+    </div>
+    <div class="panel">
+      <h3>Carbon per euro of EBITDA</h3>
+      <p class="sub" style="margin-bottom:10px">Scope 1+2 tonnes CO₂ per €1m of FY2025 EBITDA.</p>
+      <div id="intensity"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SYENSQO -->
+<section id="p-syensqo" role="tabpanel" aria-labelledby="t-syensqo">
+  <h2>Syensqo: a top-tier materials business attached to a mid-table care business</h2>
+  <p class="sub">Every reported segment in the peer set ranked by FY2025 margin. Syensqo's three segments are highlighted.</p>
+  <div class="grid2">
+    <div class="panel"><div id="league"></div><p class="note">Corporate and "Other" lines excluded. Umicore Recycling margin is on revenues excluding metal.</p></div>
+    <div>
+      <div class="panel">
+        <h3>Where Syensqo stands</h3>
+        <div class="tablewrap"><table id="syn-kpis"></table></div>
+      </div>
+      <div class="panel">
+        <h3>Context</h3>
+        <p class="note" style="font-size:14px;color:var(--ink-2)">Mike Radossich became CEO on 1 January 2026. In May 2026 Syensqo launched a strategic review of Performance &amp; Care, with priorities set as faster growth, sharper capital discipline and better cash flow. Oil &amp; Gas was sold in January 2026.</p>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>What the data supports</h2>
+    <p class="sub">Three moves, each tied to a number in this dashboard. The full argument is in the strategy memo.</p>
+    <div class="moves" id="moves"></div>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section id="p-method" role="tabpanel" aria-labelledby="t-method">
+  <h2>Method and sources</h2>
+  <p class="sub">The pipeline loads three CSVs copied from company reports, validates them, builds a SQLite database, runs ten SQL queries and a Monte Carlo model, and writes the JSON behind this page. Code, data and tests are on <a href="https://github.com/ckatsambas/GrowthRadar">GitHub</a>.</p>
+  <div class="grid2">
+    <div class="panel"><h3>Data quality</h3><div id="quality"></div></div>
+    <div class="panel"><h3>Model inputs</h3><div class="tablewrap"><table id="market"></table></div></div>
+  </div>
+  <div class="panel"><h3>Sources by company</h3><div class="tablewrap"><table id="sources"></table></div></div>
+</section>
+</main>
+
+<footer><div class="wrap">Independent student project by Christos Katsampas · <a href="https://ckatsambas.github.io/">ckatsambas.github.io</a>. Not affiliated with or endorsed by any company named. Not investment advice. Data as of 11 December 2026.</div></footer>
+<div id="tip" role="tooltip"></div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const FOCUS = 'Syensqo';
+const Q = D.queries;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (v, d=1) => v == null ? '–' : Number(v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn = (v, d=1) => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), d);
+const NAMES = {AUTOMOTIVE_EV:'Automotive & EV',AEROSPACE_DEFENCE:'Aerospace & defence',ELECTRONICS_SEMIS:'Electronics & semis',BATTERIES:'Batteries',CONSTRUCTION:'Construction',CONSUMER_CARE:'Consumer & care',AGRO_FOOD:'Agro & food',HEALTHCARE:'Healthcare',INDUSTRIAL:'Industrial',ENERGY_RESOURCES:'Energy & resources',OTHER:'Other'};
+const MODELS = {SPECIALTY:'Specialty',DIVERSIFIED:'Diversified',COMMODITY_TILTED:'Essential chemicals',MATERIALS_TECH:'Materials technology'};
+
+/* tooltip */
+const tip = $('#tip');
+document.addEventListener('pointermove', e => {
+  const t = e.target.closest('[data-tip]');
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.innerHTML = t.getAttribute('data-tip');
+  const w = tip.offsetWidth, x = Math.min(e.clientX + 14, innerWidth - w - 8);
+  tip.style.left = x + 'px'; tip.style.top = (e.clientY + 16) + 'px'; tip.style.opacity = 1;
+});
+
+/* horizontal bar chart: rows [{label, value, focus, tip, ghost}] */
+function hbars(el, rows, o = {}) {
+  const W = Math.max(300, el.clientWidth || 620), lw = Math.min(o.labelW || 150, W * 0.42), rowH = o.rowH || 30, bh = o.barH || 14, pad = 40;
+  const vals = rows.map(r => r.value).concat(rows.map(r => r.ghost ?? 0));
+  const min = Math.min(0, ...vals), max = o.max ?? Math.max(...vals) * 1.08;
+  const x = v => lw + (v - min) / (max - min) * (W - lw - pad);
+  const H = rows.length * rowH + 24;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'')}">`;
+  const ticks = o.ticks || [];
+  ticks.forEach(t => s += `<line class="gridl" x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-20}"/><text x="${x(t)}" y="${H-4}" text-anchor="middle">${o.tickFmt ? o.tickFmt(t) : t}${o.unit||''}</text>`);
+  if (min < 0) s += `<line class="axis" x1="${x(0)}" x2="${x(0)}" y1="0" y2="${H-20}"/>`;
+  rows.forEach((r, i) => {
+    const y = i * rowH + (rowH - bh) / 2, x0 = x(Math.min(0, r.value)), x1 = x(Math.max(0, r.value));
+    const f = r.focus ? ' f' : '';
+    s += `<g data-tip="${esc(r.tip||'')}"><rect class="hit" x="0" y="${i*rowH}" width="${W}" height="${rowH}"/>`;
+    s += `<text class="lab${f}" x="${lw-12}" y="${y+bh/2+4.5}" text-anchor="end">${esc(r.label)}</text>`;
+    s += `<rect class="${r.focus?'focus':'peer'}" x="${x0}" y="${y}" width="${Math.max(1, x1-x0)}" height="${bh}" rx="3"/>`;
+    if (r.ghost != null) s += `<line class="ghost" x1="${x(r.ghost)}" x2="${x(r.ghost)}" y1="${y-4}" y2="${y+bh+4}"/>`;
+    const vx = r.value < 0 ? x0 - 6 : Math.max(x1, r.ghost != null ? x(r.ghost) : 0) + 8;
+    s += `<text class="val${f}" x="${vx}" y="${y+bh/2+4.5}" text-anchor="${r.value<0?'end':'start'}">${r.text ?? fmt(r.value)}</text></g>`;
+  });
+  if (o.median != null) s += `<line class="med" x1="${x(o.median)}" x2="${x(o.median)}" y1="-4" y2="${H-20}"/>`;
+  el.innerHTML = s + '</svg>';
+}
+
+/* ---------- SCORECARD ---------- */
+const sc = Q['01_company_scorecard'];
+const s25 = sc.filter(r => r.fiscal_year == 2025), s24 = Object.fromEntries(sc.filter(r => r.fiscal_year == 2024).map(r => [r.company, r]));
+const med = Q['02_focus_vs_peer_median'][0].peer_median;
+const syn = s25.find(r => r.company === FOCUS);
+const rank = [...s25].sort((a,b) => b.ebitda_margin_pct - a.ebitda_margin_pct).findIndex(r => r.company === FOCUS) + 1;
+const gap24 = (() => { const m = s25.map(r => s24[r.company].ebitda_margin_pct).sort((a,b)=>a-b); const n=m.length; return s24[FOCUS].ebitda_margin_pct - (m[(n-1)>>1]+m[n>>1])/2; })();
+$('#answers').innerHTML = `
+  <div><b class="f">${fmt(syn.ebitda_margin_pct)}%</b><span>Syensqo EBITDA margin, ${rank === 4 ? '4th' : rank + 'th'} of ${s25.length}</span></div>
+  <div><b>${sgn(syn.ebitda_margin_pct - med)} pp</b><span>above the peer median of ${fmt(med)}%, down from ${sgn(gap24)} pp in FY2024</span></div>
+  <div><b>${s25.filter(r => r.sales_growth_pct > 0).length} of ${s25.length}</b><span>companies grew sales in FY2025</span></div>`;
+function drawScore(){ hbars($('#ladder'), [...s25].sort((a,b) => b.ebitda_margin_pct - a.ebitda_margin_pct).map(r => ({
+  label: r.company, value: r.ebitda_margin_pct, ghost: s24[r.company].ebitda_margin_pct, focus: r.company === FOCUS,
+  text: fmt(r.ebitda_margin_pct) + '%',
+  tip: `<b>${r.company}</b><br>FY2025 ${fmt(r.ebitda_margin_pct)}% · FY2024 ${fmt(s24[r.company].ebitda_margin_pct)}%<br>EBITDA €${fmt(r.adj_ebitda_eur_m,0)}m on sales €${fmt(r.net_sales_eur_m,0)}m`
+})), {ticks:[0,5,10,15,20,25], unit:'%', max:27, median: med, aria:'EBITDA margin by company'});
+
+const bm = Q['06_business_model_test'].filter(r => r.fiscal_year == 2025);
+  hbars($('#models'), bm.sort((a,b)=>b.avg_margin_pct-a.avg_margin_pct).map(r => ({
+  label: MODELS[r.business_model], value: r.avg_margin_pct, focus: r.business_model === 'SPECIALTY',
+  text: fmt(r.avg_margin_pct)+'%' + (r.n_companies > 1 ? `  (${fmt(r.min_margin_pct)}–${fmt(r.max_margin_pct)}%)` : ''),
+  tip: `<b>${MODELS[r.business_model]}</b><br>${r.n_companies} compan${r.n_companies>1?'ies':'y'}, range ${fmt(r.min_margin_pct)}–${fmt(r.max_margin_pct)}%`
+})), {labelW:150, ticks:[0,10,20], unit:'%', max:32, aria:'Average margin by business model'}); }
+
+const pat = Object.fromEntries(Q['09_margin_resilience'].filter(r => r.segment === 'GROUP').map(r => [r.company, r.pattern]));
+function scoreTable(y) {
+  const rows = sc.filter(r => r.fiscal_year == y).sort((a,b) => a.margin_rank - b.margin_rank);
+  let h = `<thead><tr><th>Company</th><th>Model</th><th>Sales €m</th><th>EBITDA €m</th><th>Margin</th>${y==2025?'<th>Sales growth</th><th>Margin change</th><th>Pattern</th>':''}</tr></thead><tbody>`;
+  rows.forEach(r => {
+    h += `<tr class="${r.company===FOCUS?'f':''}"><td>${r.company}</td><td>${MODELS[r.business_model]}</td><td>${fmt(r.net_sales_eur_m,0)}</td><td>${fmt(r.adj_ebitda_eur_m,0)}</td><td>${fmt(r.ebitda_margin_pct)}%</td>`;
+    if (y == 2025) h += `<td class="${r.sales_growth_pct>=0?'pos':'neg'}">${sgn(r.sales_growth_pct)}%</td><td class="${r.margin_change_pp>=0?'pos':'neg'}">${sgn(r.margin_change_pp)} pp</td><td>${pat[r.company]||''}</td>`;
+    h += '</tr>';
+  });
+  $('#scoretable').innerHTML = h + '</tbody>';
+}
+scoreTable(2025);
+document.querySelectorAll('#p-scorecard .seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#p-scorecard .seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  scoreTable(+b.dataset.y);
+});
+
+/* ---------- END MARKETS ---------- */
+const em = Q['04_end_market_growth_margin'].filter(r => r.end_market !== 'OTHER');
+const em3 = Object.fromEntries(Q['03_end_market_sales'].filter(r => r.fiscal_year == 2025).map(r => [r.end_market, r]));
+function scatter() {
+  const el = $('#radar'), W = Math.max(320, el.clientWidth || 640), H = Math.round(Math.min(460, W*0.72)), L = 54, R = 20, T = 16, B = 46;
+  const gx = [-10, 10], gy = [5, 30];
+  const x = v => L + (v - gx[0]) / (gx[1]-gx[0]) * (W-L-R), y = v => T + (gy[1]-v) / (gy[1]-gy[0]) * (H-T-B);
+  const maxS = Math.max(...em.map(r => r.sales_eur_m)), rad = v => 5 + Math.sqrt(v / maxS) * (W > 500 ? 24 : 16);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="End markets by growth and implied margin">`;
+  [-10,-5,0,5,10].forEach(t => s += `<line class="${t===0?'axis':'gridl'}" x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H-B}"/><text x="${x(t)}" y="${H-B+18}" text-anchor="middle">${t>0?'+':''}${t}%</text>`);
+  [5,10,15,20,25,30].forEach(t => s += `<line class="gridl" x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${t}%</text>`);
+  s += `<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">Sales growth FY2025 vs FY2024</text>`;
+  s += `<text transform="translate(14 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">Implied EBITDA margin</text>`;
+  const pts = [...em].sort((a,b) => b.sales_eur_m - a.sales_eur_m);
+  const offs = {INDUSTRIAL:[-1,0], CONSTRUCTION:[0,1], HEALTHCARE:[1,1], CONSUMER_CARE:[-1,-1], ELECTRONICS_SEMIS:[0,-1], AUTOMOTIVE_EV:[1,0], ENERGY_RESOURCES:[1,-1], AGRO_FOOD:[0,-1], BATTERIES:[0,-1], AEROSPACE_DEFENCE:[1,0]};
+  pts.forEach(r => {
+    const cx = x(r.growth_pct), cy = y(r.implied_margin_pct), rr = rad(r.sales_eur_m), o = offs[r.end_market] || [0,-1];
+    const hi = r.end_market === 'AEROSPACE_DEFENCE';
+    s += `<g data-tip="<b>${NAMES[r.end_market]}</b><br>Sales €${fmt(r.sales_eur_m/1000)}bn · growth ${sgn(r.growth_pct)}%<br>Implied margin ${fmt(r.implied_margin_pct)}%<br>${em3[r.end_market]?.pct_from_reported ?? 0}% from company-reported splits">`;
+    s += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${hi?'var(--focus)':'var(--peer)'}" fill-opacity=".28" stroke="${hi?'var(--focus)':'var(--peer)'}" stroke-width="2"/>`;
+    const k = (o[0] && o[1]) ? 0.72 : 1, lx = cx + o[0]*(rr*k+5), ly = cy + o[1]*(rr*k + (o[1] > 0 ? 14 : 6)) + (o[1] ? 0 : 4);
+    s += `<text class="lab${hi?' f':''}" x="${lx}" y="${ly}" text-anchor="${o[0] > 0 ? 'start' : o[0] < 0 ? 'end' : 'middle'}">${NAMES[r.end_market]}</text></g>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+let emh = '<thead><tr><th>End market</th><th>Sales €bn</th><th>Growth</th><th>Implied margin</th><th>Companies</th><th>From reported data</th></tr></thead><tbody>';
+[...em].sort((a,b)=>b.implied_margin_pct-a.implied_margin_pct).forEach(r => emh += `<tr><td>${NAMES[r.end_market]}</td><td>${fmt(r.sales_eur_m/1000)}</td><td class="${r.growth_pct>=0?'pos':'neg'}">${sgn(r.growth_pct)}%</td><td>${fmt(r.implied_margin_pct)}%</td><td>${em3[r.end_market]?.n_companies ?? ''}</td><td>${em3[r.end_market]?.pct_from_reported ?? 0}%</td></tr>`);
+$('#emtable').innerHTML = emh + '</tbody>';
+
+const seg25 = D.segments.filter(r => r.fiscal_year == 2025 && r.segment !== 'GROUP');
+const coNames = [...new Set(D.companies.map(c => c.name))];
+$('#mixco').innerHTML = coNames.map(n => `<option ${n===FOCUS?'selected':''}>${n}</option>`).join('');
+function mix(co) {
+  const sales = Object.fromEntries(seg25.filter(r => r.company === co).map(r => [r.segment, r.net_sales_eur_m]));
+  const ex = D.exposure.filter(r => r.company === co), segTot = {};
+  ex.forEach(r => segTot[r.segment] = (segTot[r.segment]||0) + r.share_pct);
+  const agg = {}; let tot = 0;
+  ex.forEach(r => { const v = (sales[r.segment]||0) * r.share_pct / segTot[r.segment]; agg[r.end_market] = (agg[r.end_market]||0) + v; tot += v; });
+  const rows = Object.entries(agg).map(([k,v]) => ({label: NAMES[k], value: 100*v/tot, focus: co===FOCUS, text: fmt(100*v/tot,0)+'%', tip:`<b>${NAMES[k]}</b><br>€${fmt(v,0)}m of ${co} FY2025 sales`})).sort((a,b)=>b.value-a.value);
+  hbars($('#mix'), rows, {labelW:160, rowH:26, barH:12, max: Math.max(...rows.map(r=>r.value))*1.15, aria:`${co} end-market mix`});
+  const basis = ex[0]?.basis;
+  $('#mixbasis').innerHTML = basis === 'REPORTED' ? '<span class="chip">Company-reported</span>' : '<span class="chip est">Analyst estimate</span>';
+}
+$('#mixco').onchange = e => mix(e.target.value);
+
+/* ---------- ENERGY ---------- */
+const g25 = Object.fromEntries(s25.map(r => [r.company, r.adj_ebitda_eur_m]));
+const cd = D.cost_drivers.filter(r => r.energy_twh != null && r.gas_share_pct != null);
+const SC = D.meta.scenario_2026_spike, M = D.meta.market;
+const DEF = {ttf: +SC.d_ttf.toFixed(1), eua: +SC.d_eua.toFixed(1), pt: 50, free: 60};
+const S = {ttf: $('#s-ttf'), eua: $('#s-eua'), pt: $('#s-pt'), free: $('#s-free')};
+function setDefaults(){ for (const k in DEF) S[k].value = DEF[k]; whatif(); }
+function whatif() {
+  const v = {ttf:+S.ttf.value, eua:+S.eua.value, pt:+S.pt.value, free:+S.free.value};
+  $('#o-ttf').textContent = `${sgn(v.ttf)} €/MWh`; $('#o-eua').textContent = `${sgn(v.eua)} €/t`;
+  $('#o-pt').textContent = `${v.pt}%`; $('#o-free').textContent = `${v.free}%`;
+  const rows = cd.map(r => {
+    const gas = r.energy_twh*1e6*r.gas_share_pct/100*r.eu_production_share_pct/100;
+    const co2 = r.scope12_mt_co2*1e6*(1-v.free/100)*r.eu_production_share_pct/100;
+    const hit = (gas*v.ttf + co2*v.eua)*(1-v.pt/100)/1e6, e = g25[r.company];
+    return {label:r.company, value:100*hit/e, focus:r.company===FOCUS, text:`${fmt(100*hit/e)}%  ·  €${fmt(hit,0)}m`,
+      tip:`<b>${r.company}</b><br>EU gas ${fmt(gas/1e6,2)} TWh · paid CO₂ ${fmt(co2/1e6,2)} Mt<br>Hit €${fmt(hit,0)}m on EBITDA €${fmt(e,0)}m`};
+  }).sort((a,b)=>b.value-a.value);
+  const mx = Math.max(2, ...rows.map(r=>Math.abs(r.value)));
+  const step = mx > 20 ? 10 : mx > 8 ? 5 : 2;
+  const ticks = []; for (let t = Math.min(0, Math.floor(Math.min(...rows.map(r=>r.value))/step)*step); t <= mx; t += step) ticks.push(t);
+  hbars($('#whatif'), rows, {labelW:130, ticks, unit:'%', max: mx*1.35, aria:'EBITDA hit by company'});
+  $('#whatifnote').textContent = `Hit = (EU gas use × gas price change + paid CO₂ × carbon price change) × (1 − pass-through). Base prices on ${M.as_of}: TTF €${M.ttf_eur_mwh}/MWh, EUA €${M.eua_eur_t}/t. Solvay and Clariant are excluded: they do not publish an absolute energy figure in the sources used.`;
+}
+Object.values(S).forEach(i => i.oninput = whatif); $('#reset').onclick = setDefaults; for (const k in DEF) S[k].value = DEF[k];
+
+const sens = D.margin_risk_sensitivity || null;
+function mc(pt) {
+  let rows;
+  if (pt == 50 || !D.sensitivity) rows = D.margin_risk.map(r => ({c:r.company, v: pt==50 ? r.ebitda_at_risk_pct : r.ebitda_at_risk_pct * (1-pt/100)/0.5, e:r.p95_hit_eur_m * (pt==50?1:(1-pt/100)/0.5)}));
+  else rows = D.sensitivity.filter(r => r.pass_through_pct == pt).map(r => ({c:r.company, v:r.ebitda_at_risk_pct, e:r.p95_hit_eur_m}));
+  hbars($('#mc'), rows.sort((a,b)=>b.v-a.v).map(r => ({label:r.c, value:r.v, focus:r.c===FOCUS, text:fmt(r.v)+'%', tip:`<b>${r.c}</b><br>P95 hit €${fmt(r.e,0)}m at ${pt}% pass-through`})), {labelW:130, ticks:[0,10,20], unit:'%', max:30, aria:'EBITDA at risk'});
+}
+let curPt = 50;
+document.querySelectorAll('#p-energy .seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#p-energy .seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); curPt = +b.dataset.pt; mc(curPt);
+});
+const ci = Q['10_energy_carbon_intensity'];
+function drawCI(){ hbars($('#intensity'), ci.map(r => ({label:r.company, value:r.t_co2_per_eur_m_ebitda, focus:r.company===FOCUS, text:fmt(r.t_co2_per_eur_m_ebitda,0)+' t', tip:`<b>${r.company}</b><br>${fmt(r.t_co2_per_eur_m_ebitda,0)} t CO₂ per €1m EBITDA${r.mwh_per_eur_m_sales?`<br>${fmt(r.mwh_per_eur_m_sales,0)} MWh per €1m sales`:''}`})), {labelW:130, ticks:[0,3000,6000], tickFmt: t => t ? (t/1000)+'k' : '0', max:9000, aria:'Carbon per euro of EBITDA'}); }
+
+/* ---------- SYENSQO ---------- */
+const lg = Q['05_segment_league_table'].filter(r => r.segment !== 'Other');
+function drawLeague(){ hbars($('#league'), lg.map(r => ({label:`${r.company} · ${r.segment}`, value:r.ebitda_margin_pct, focus:r.company===FOCUS, text:fmt(r.ebitda_margin_pct)+'%', tip:`<b>${r.company} ${r.segment}</b><br>#${r.rank_all} of ${Q['05_segment_league_table'].length} · margin ${fmt(r.ebitda_margin_pct)}%<br>Sales €${fmt(r.net_sales_eur_m,0)}m`})), {labelW:250, rowH:22, barH:11, ticks:[0,10,20,30,40], unit:'%', max:46, aria:'Segment margin league table'}); }
+const full = Q['05_segment_league_table'];
+const mat = full.find(r => r.company===FOCUS && r.segment==='Materials'), pc = full.find(r => r.company===FOCUS && r.segment==='Performance & Care');
+const segsyn = D.segments.filter(r => r.company===FOCUS);
+const mat24 = segsyn.find(r => r.segment==='Materials' && r.fiscal_year==2024);
+const capex = Q['07_capital_intensity'].filter(r => r.segment==='GROUP' && r.fiscal_year==2025);
+const capexPeers = capex.filter(r => r.company!==FOCUS).map(r=>r.capex_to_sales_pct).sort((a,b)=>a-b);
+const capexMed = capexPeers.length%2 ? capexPeers[(capexPeers.length-1)/2] : (capexPeers[capexPeers.length/2-1]+capexPeers[capexPeers.length/2])/2;
+const synCapex = capex.find(r => r.company===FOCUS);
+const mr = D.margin_risk.find(r => r.company===FOCUS);
+$('#syn-kpis').innerHTML = `<tbody>
+ <tr><td>Materials margin</td><td>${fmt(mat.ebitda_margin_pct)}%, #${mat.rank_all} of ${full.length} segments</td></tr>
+ <tr><td>Materials margin FY2024</td><td>${fmt(mat24.ebitda_margin_pct)}%</td></tr>
+ <tr><td>Performance &amp; Care margin</td><td>${fmt(pc.ebitda_margin_pct)}%, #${pc.rank_all} of ${full.length}</td></tr>
+ <tr><td>Capex / sales</td><td>${fmt(synCapex.capex_to_sales_pct)}% vs peer median ${fmt(capexMed)}%</td></tr>
+ <tr><td>EBITDA-at-risk (energy)</td><td>${fmt(mr.ebitda_at_risk_pct)}% vs ${fmt(Math.max(...D.margin_risk.map(r=>r.ebitda_at_risk_pct)))}% for the most exposed</td></tr>
+ <tr><td>2026 gas spike cost</td><td>€${fmt(mr.spike_2026_hit_eur_m,0)}m (${fmt(mr.spike_2026_pct_ebitda)}% of EBITDA)</td></tr></tbody>`;
+const synSales = s25.find(r=>r.company===FOCUS).net_sales_eur_m;
+const freed = synSales * (synCapex.capex_to_sales_pct - capexMed) / 100;
+$('#moves').innerHTML = `
+ <div class="move"><h3>Grow: put capital behind Materials</h3><p>Materials earns ${fmt(mat.ebitda_margin_pct)}%, the second-best segment in the peer set, and carries Syensqo's aerospace, automotive and electronics exposure.</p><div class="kpi">KPI: Materials margin back to its FY2024 level of ${fmt(mat24.ebitda_margin_pct)}%</div></div>
+ <div class="move"><h3>Fix or exit: decide Performance &amp; Care on peer evidence</h3><p>At ${fmt(pc.ebitda_margin_pct)}% it ranks #${pc.rank_all} of ${full.length}: below Clariant Care Chemicals and Solvay Performance Chemicals. It is a credible business that would sit mid-table in a care specialist's portfolio.</p><div class="kpi">KPI: review outcome measured against a margin above 19.3% (Clariant Care)</div></div>
+ <div class="move"><h3>Discipline: bring capex intensity to the peer median</h3><p>Capex was ${fmt(synCapex.capex_to_sales_pct)}% of sales in FY2025, the highest of six peers that report it. At the ${fmt(capexMed)}% median, about €${fmt(freed,0)}m a year would be freed.</p><div class="kpi">KPI: capex / sales at or below ${fmt(capexMed)}%</div></div>`;
+
+/* ---------- METHOD ---------- */
+const ex = D.exposure, rep = ex.filter(r=>r.basis==='REPORTED').length;
+$('#quality').innerHTML = `<table><tbody>
+ <tr><td>Financial rows (segment × year)</td><td>${D.segments.length}</td></tr>
+ <tr><td>Companies with both years</td><td>${new Set(D.segments.filter(r=>r.segment==='GROUP').map(r=>r.company)).size} of ${D.companies.length}</td></tr>
+ <tr><td>End-market rows reported by the company</td><td>${rep} of ${ex.length} (Syensqo)</td></tr>
+ <tr><td>Companies in the energy model</td><td>${D.margin_risk.length} of ${D.companies.length}</td></tr>
+ <tr><td>Currency conversions</td><td>Clariant CHF, Croda GBP (ECB averages)</td></tr></tbody></table>
+ <p class="note">Gas share, free allocation, pass-through and the EU production share are estimates for most companies; the methodology note on GitHub lists each one.</p>`;
+$('#market').innerHTML = `<tbody>
+ <tr><td>TTF gas, front month</td><td>€${M.ttf_eur_mwh}/MWh <a href="${M.sources.ttf}">source</a></td></tr>
+ <tr><td>EUA carbon</td><td>€${M.eua_eur_t}/t <a href="${M.sources.eua}">source</a></td></tr>
+ <tr><td>Volatility (gas / carbon)</td><td>${M.ttf_vol*100}% / ${M.eua_vol*100}% (assumption)</td></tr>
+ <tr><td>Correlation</td><td>${M.corr} (assumption)</td></tr>
+ <tr><td>Paths</td><td>20,000, lognormal, Cholesky</td></tr>
+ <tr><td>As of</td><td>${M.as_of}</td></tr></tbody>`;
+const src = {}; D.segments.forEach(r => { (src[r.company] ||= new Set()).add(r.source_url); });
+D.cost_drivers.forEach(r => (src[r.company] ||= new Set()).add(r.source_url));
+$('#sources').innerHTML = '<thead><tr><th>Company</th><th style="text-align:left">Documents</th></tr></thead><tbody>' + Object.entries(src).sort().map(([c,s]) => `<tr><td>${c}</td><td style="text-align:left;white-space:normal">${[...s].map((u,i)=>`<a href="${esc(u)}">${esc(new URL(u).hostname.replace('www.',''))}</a>`).join(', ')}</td></tr>`).join('') + '</tbody>';
+
+/* ---------- RENDER ---------- */
+function draw() {
+  const on = document.querySelector('main section.on')?.id;
+  if (on === 'p-scorecard') drawScore();
+  if (on === 'p-markets') { scatter(); mix($('#mixco').value); }
+  if (on === 'p-energy') { whatif(); mc(curPt); drawCI(); }
+  if (on === 'p-syensqo') drawLeague();
+}
+/* ---------- TABS ---------- */
+const tabs = [...document.querySelectorAll('nav.tabs a')];
+function show() {
+  const id = (location.hash || '#scorecard').slice(1), ok = tabs.some(t => t.hash === '#'+id) ? id : 'scorecard';
+  tabs.forEach(t => t.setAttribute('aria-selected', t.hash === '#'+ok));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'p-'+ok));
+  draw();
+}
+addEventListener('hashchange', show); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(draw, 120); }); show();
+</script>
+</body>
+</html>

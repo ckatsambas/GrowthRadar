@@ -1,0 +1,11 @@
+company_id,company,country,business_model,is_focus
+1,Syensqo,BE,SPECIALTY,1
+2,Solvay,BE,COMMODITY_TILTED,0
+3,Arkema,FR,SPECIALTY,0
+4,Evonik,DE,SPECIALTY,0
+5,BASF,DE,DIVERSIFIED,0
+6,Lanxess,DE,SPECIALTY,0
+7,Umicore,BE,MATERIALS_TECH,0
+8,Wacker Chemie,DE,DIVERSIFIED,0
+9,Clariant,CH,SPECIALTY,0
+10,Croda,GB,SPECIALTY,0
