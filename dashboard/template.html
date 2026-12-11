@@ -6,166 +6,215 @@
 <title>Growth Radar — European specialty chemicals, focus Syensqo</title>
 <meta name="claude:search" content="Interactive dashboard comparing ten European chemical companies on EBITDA margin, growth, end markets and exposure to gas and carbon prices, with Syensqo highlighted in violet against grey peers. Tabs for a scorecard, an end-market bubble chart, what-if sliders for energy price shocks, a segment league table and sources. A peer benchmarking or equity-research style dashboard.">
 <meta name="description" content="Ten European specialty chemical companies compared on growth, margin, end markets and energy exposure, with Syensqo as the focus case.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter-tight@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5/index.css">
+<meta name="color-scheme" content="dark">
 <style>
 :root{
-  --page:#F4F6F8; --panel:#FFFFFF; --ink:#16202A; --ink-2:#4A5763; --ink-3:#6B7783;
-  --rule:#DCE2E7; --grid:#E8ECEF; --peer:#6A8197; --peer-soft:#C9D3DC; --focus:#5B3FD1; --focus-soft:#E6E1FA;
-  --up:#1D7A55; --down:#B4442F;
-  --font:"Schibsted Grotesk Variable","Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+  /* Surfaces */
+  --bg-canvas:#0B0B0C; --bg-surface:#141416; --bg-elevated:#1C1C1F;
+  /* Ink */
+  --text-primary:#F4F4F6; --text-secondary:#9A9AA2; --text-muted:#5E5E66;
+  /* Borders & hairlines */
+  --border-subtle:#26262A; --border-strong:#3E3E45;
+  /* Surgical accent: Syensqo, and only Syensqo */
+  --accent-primary:#FF3B00; --accent-primary-ink:#0B0B0C; --accent-subtle:rgba(255,59,0,.12);
+  /* Geometry */
+  --radius-none:0px; --radius-sharp:2px; --radius-control:4px;
+  /* Typography */
+  --font-display:'Inter Tight Variable','Inter Tight','Helvetica Neue',sans-serif;
+  --font-mono:'JetBrains Mono Variable','JetBrains Mono','IBM Plex Mono',monospace;
+  /* Elevation & motion */
+  --shadow-none:none; --ease-mechanical:cubic-bezier(0.2,0,0,1); --duration-fast:120ms;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --page:#182027; --panel:#1F2830; --ink:#EEF2F5; --ink-2:#B9C3CC; --ink-3:#8E9BA6;
-  --rule:#33404B; --grid:#2A3540; --peer:#6F8AA3; --peer-soft:#3A4855; --focus:#8F7BFF; --focus-soft:#2E2A52;
-  --up:#4FC08D; --down:#F0846E;
-}}
-:root[data-theme=dark]{--page:#182027; --panel:#1F2830; --ink:#EEF2F5; --ink-2:#B9C3CC; --ink-3:#8E9BA6;
-  --rule:#33404B; --grid:#2A3540; --peer:#6F8AA3; --peer-soft:#3A4855; --focus:#8F7BFF; --focus-soft:#2E2A52;
-  --up:#4FC08D; --down:#F0846E;}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.55 var(--font);font-feature-settings:"tnum" 1}
-a{color:var(--focus);text-underline-offset:2px}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
-.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+body{margin:0;background:var(--bg-canvas);color:var(--text-primary);font:400 15px/1.55 var(--font-display);font-variant-numeric:tabular-nums;overflow-x:clip}
+a{color:var(--text-primary);text-decoration:none;border-bottom:1px solid var(--border-strong);transition:border-color var(--duration-fast) var(--ease-mechanical)}
+a:hover{border-bottom-color:var(--accent-primary)}
+:focus-visible{outline:1px solid var(--accent-primary);outline-offset:2px}
+.mono,.k{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);font-weight:400}
 
-/* masthead */
-header.mast{padding:40px 0 0}
-.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.brand h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.01em}
-.brand span{font-size:14px;color:var(--ink-3)}
-.question{font-size:clamp(28px,4.2vw,46px);line-height:1.08;font-weight:640;letter-spacing:-.022em;max-width:20ch;margin:28px 0 14px}
-.lede{max-width:64ch;color:var(--ink-2);margin:0 0 28px;font-size:17px}
+/* shell: fixed utility rail + content */
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:28px;padding:28px 22px;border-right:1px solid var(--border-subtle);background:var(--bg-canvas)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-primary)}
+.brand i{width:8px;height:8px;background:var(--accent-primary);border-radius:var(--radius-none)}
+nav.tabs{display:flex;flex-direction:column;border-top:1px solid var(--border-subtle)}
+nav.tabs a{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);transition:color var(--duration-fast) var(--ease-mechanical)}
+nav.tabs a::after{content:"";width:6px;height:6px;border:1px solid var(--border-strong);transition:background var(--duration-fast) var(--ease-mechanical),border-color var(--duration-fast) var(--ease-mechanical)}
+nav.tabs a:hover{color:var(--text-primary);border-bottom-color:var(--border-subtle)}
+nav.tabs a[aria-selected="true"]{color:var(--text-primary)}
+nav.tabs a[aria-selected="true"]::after{background:var(--accent-primary);border-color:var(--accent-primary)}
+.meta{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
+.meta dt{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);padding-top:2px}
+.meta dd{margin:0;color:var(--text-secondary)}
+.rail .foot{margin-top:auto;font-size:12px;color:var(--text-muted)}
+.content{padding:0 48px}
+@media (max-width:960px){
+  .shell{grid-template-columns:1fr}
+  .rail{position:sticky;height:auto;z-index:5;flex-direction:row;align-items:center;gap:18px;padding:12px 18px;border-right:0;border-bottom:1px solid var(--border-subtle);overflow-x:auto}
+  .brand{flex:none;white-space:nowrap}
+  nav.tabs{flex:none;flex-direction:row;border-top:0;gap:20px}
+  nav.tabs a{flex:none;border-bottom:0;padding:6px 0;white-space:nowrap;gap:8px}
+  .meta,.rail .foot{display:none}
+  .content{padding:0 18px}
+}
 
-nav.tabs{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--rule)}
-nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-nav.tabs a{display:block;padding:14px 14px 12px;color:var(--ink-2);text-decoration:none;font-weight:560;font-size:15px;white-space:nowrap;border-bottom:3px solid transparent}
-nav.tabs a[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--focus)}
-nav.tabs a:hover{color:var(--ink)}
+/* masthead: asymmetric split */
+header.mast{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:48px;align-items:end;padding:56px 0 36px;border-bottom:1px solid var(--border-subtle)}
+.question{margin:0;font-size:clamp(32px,4.4vw,56px);line-height:1.02;font-weight:600;letter-spacing:-.03em;max-width:16ch}
+.lede{margin:0;color:var(--text-secondary);font-size:15px;max-width:44ch}
+@media (max-width:960px){header.mast{grid-template-columns:1fr;gap:16px;padding:32px 0 24px}}
 
-main section{display:none;padding:36px 0 64px}
+main section{display:none;padding:32px 0 56px}
 main section.on{display:block}
-h2{font-size:24px;line-height:1.2;letter-spacing:-.012em;margin:0 0 6px;font-weight:650}
-h3{font-size:17px;margin:0 0 4px;font-weight:640}
-.sub{color:var(--ink-2);margin:0 0 22px;max-width:70ch}
-.note{font-size:13px;color:var(--ink-3);max-width:80ch}
-.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px}
-.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:22px 22px 18px}
-.panel + .panel{margin-top:22px}
-.grid2 > .panel + .panel{margin-top:0}
-.grid2 + .panel,.panel + .grid2{margin-top:22px}
-#syn-kpis td{white-space:normal}
-#syn-kpis td:last-child{font-weight:560}
-@media (max-width:880px){.grid2{grid-template-columns:1fr}.wrap{padding:0 18px}}
+h2{font-size:22px;line-height:1.15;letter-spacing:-.03em;margin:0 0 6px;font-weight:600}
+h3{font-size:16px;letter-spacing:-.02em;margin:0 0 4px;font-weight:600}
+.sub{color:var(--text-secondary);margin:0 0 20px;max-width:68ch}
+.note{font-size:12px;color:var(--text-muted);max-width:80ch;margin:14px 0 0}
 
-/* answer strip */
-.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:0 0 34px}
-.answers div{padding:18px 20px 18px 0}
-.answers div + div{padding-left:20px;border-left:1px solid var(--rule)}
-.answers b{display:block;font-size:30px;line-height:1.1;font-weight:660;letter-spacing:-.02em}
-.answers b.f{color:var(--focus)}
-.answers span{font-size:14px;color:var(--ink-2)}
-@media (max-width:700px){.answers{grid-template-columns:1fr}.answers div + div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}}
+/* exposed structure: hairline cells, no cards */
+.grid2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1px;background:var(--border-subtle);border:1px solid var(--border-subtle)}
+.panel{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-none);padding:24px}
+.grid2 > .panel,.grid2 > div{border:0;background:var(--bg-surface)}
+.grid2 > div > .panel{border:0;border-bottom:1px solid var(--border-subtle)}
+.grid2 > div > .panel:last-child{border-bottom:0}
+.panel + .panel,.grid2 + .panel,.panel + .grid2,.grid2 + .grid2{margin-top:-1px}
+@media (max-width:960px){.grid2{grid-template-columns:1fr}}
+
+/* metric strip */
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--border-subtle);margin:0 0 -1px;background:var(--bg-surface)}
+.answers div{padding:22px 24px;display:flex;flex-direction:column-reverse;gap:10px}
+.answers div + div{border-left:1px solid var(--border-subtle)}
+.answers b{font-size:44px;line-height:1;font-weight:600;letter-spacing:-.03em}
+.answers b.f{color:var(--accent-primary)}
+.answers span{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);line-height:1.6}
+@media (max-width:700px){.answers{grid-template-columns:1fr}.answers div + div{border-left:0;border-top:1px solid var(--border-subtle)}}
 
 /* controls */
-.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin-bottom:14px}
-.seg button{font:inherit;font-size:14px;padding:6px 14px;border:0;background:var(--panel);color:var(--ink-2);cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
-.ctrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 24px;margin:0 0 22px}
-@media (max-width:880px){.ctrl{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ctrl label{display:block;font-size:14px;color:var(--ink-2)}
-.ctrl output{display:block;font-size:20px;font-weight:640;color:var(--ink);margin:2px 0 4px}
-input[type=range]{width:100%;accent-color:var(--focus)}
-select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
-button.reset{font:inherit;font-size:14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:var(--radius-control);overflow:hidden;margin-bottom:16px}
+.seg button{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;border:0;background:transparent;color:var(--text-secondary);cursor:pointer;transition:background var(--duration-fast) var(--ease-mechanical),color var(--duration-fast) var(--ease-mechanical)}
+.seg button + button{border-left:1px solid var(--border-strong)}
+.seg button:hover{color:var(--text-primary)}
+.seg button[aria-pressed="true"]{background:var(--text-primary);color:var(--bg-canvas)}
+.ctrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--border-subtle);border:1px solid var(--border-subtle);margin:0 0 22px}
+.ctrl > div{background:var(--bg-surface);padding:14px 16px}
+@media (max-width:960px){.ctrl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ctrl label{display:block;font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)}
+.ctrl output{display:block;font-size:24px;font-weight:600;letter-spacing:-.03em;color:var(--text-primary);margin:6px 0 8px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--border-strong)}
+input[type=range]::-moz-range-track{height:1px;background:var(--border-strong)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-6px;background:var(--accent-primary);border:0;border-radius:var(--radius-sharp)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--accent-primary);border:0;border-radius:var(--radius-sharp)}
+select{font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;padding:8px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--bg-canvas);color:var(--text-primary)}
+select:hover{border-color:var(--text-secondary)}
+button.reset{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--border-strong);background:transparent;color:var(--text-primary);border-radius:var(--radius-control);padding:8px 12px;cursor:pointer;transition:background var(--duration-fast) var(--ease-mechanical),color var(--duration-fast) var(--ease-mechanical)}
+button.reset:hover{background:var(--text-primary);color:var(--bg-canvas)}
 
 /* charts */
 svg{display:block;width:100%;height:auto;overflow:visible}
-svg text{fill:var(--ink-2);font-family:var(--font);font-size:13px}
-svg .lab{fill:var(--ink);font-weight:520}
-svg .lab.f{fill:var(--focus);font-weight:680}
-svg .val{fill:var(--ink-2)}
-svg .val.f{fill:var(--focus);font-weight:650}
-svg .gridl{stroke:var(--grid);stroke-width:1}
-svg .axis{stroke:var(--rule)}
-svg .peer{fill:var(--peer)}
-svg .focus{fill:var(--focus)}
-svg .ghost{fill:none;stroke:var(--ink-3);stroke-width:2}
-svg .hit{fill:transparent;cursor:default}
-svg .med{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4}
-.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin:4px 0 10px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
-.legend i.tick{width:3px;height:14px;border-radius:0;background:var(--ink-3)}
-.legend i.dash{width:16px;height:0;border-top:2px dashed var(--ink);border-radius:0;vertical-align:3px}
+svg text{fill:var(--text-secondary);font-family:var(--font-display);font-size:12px;font-variant-numeric:tabular-nums}
+svg .lab{fill:var(--text-primary);font-weight:450}
+svg .lab.f{fill:var(--accent-primary);font-weight:650}
+svg .val{fill:var(--text-secondary);font-family:var(--font-mono);font-size:11px}
+svg .val.f{fill:var(--accent-primary)}
+svg .gridl{stroke:var(--border-subtle);stroke-width:1}
+svg .axis{stroke:var(--border-strong)}
+svg .peer{fill:var(--text-secondary)}
+svg .focus{fill:var(--accent-primary)}
+svg .ghost{fill:none;stroke:var(--text-primary);stroke-width:1.5}
+svg .hit{fill:transparent}
+svg .row:hover .hit{fill:var(--bg-elevated)}
+svg .med{stroke:var(--text-primary);stroke-width:1;stroke-dasharray:3 3}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)}
+.legend i{display:inline-block;width:10px;height:10px;vertical-align:-1px;margin-right:7px}
+.legend i.tick{width:2px;height:12px;background:var(--text-primary)}
+.legend i.dash{width:14px;height:0;border-top:1px dashed var(--text-primary);vertical-align:3px}
 
-#tip{position:fixed;pointer-events:none;z-index:20;background:var(--ink);color:var(--page);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:260px;opacity:0;transition:opacity .08s}
-#tip b{font-weight:650}
+#tip{position:fixed;pointer-events:none;z-index:20;background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:var(--radius-sharp);font-size:12px;line-height:1.5;padding:8px 10px;max-width:260px;opacity:0;transition:opacity var(--duration-fast) var(--ease-mechanical)}
+#tip b{font-weight:600}
 
 /* tables */
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-weight:600;color:var(--ink-2);text-align:right;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:400;color:var(--text-muted);text-align:right;padding:10px;border-bottom:1px solid var(--border-strong);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-td{padding:8px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
-tr.f td{color:var(--focus);font-weight:640}
-td.pos{color:var(--up)} td.neg{color:var(--down)}
+td{padding:10px;border-bottom:1px solid var(--border-subtle);text-align:right;white-space:nowrap;color:var(--text-primary)}
+tbody tr{transition:background var(--duration-fast) var(--ease-mechanical)}
+tbody tr:hover{background:var(--bg-elevated)}
+tr.f td{color:var(--accent-primary);font-weight:600}
+td.pos,td.neg{font-family:var(--font-mono);font-size:12px}
+td.neg{color:var(--text-secondary)}
 .tablewrap{overflow-x:auto}
-details{margin-top:14px}
-summary{cursor:pointer;color:var(--ink-2);font-size:14px}
+#syn-kpis td{white-space:normal}
+#syn-kpis td:last-child{font-family:var(--font-mono);font-size:12px}
 
 /* deep dive */
-.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:8px}
-@media (max-width:880px){.moves{grid-template-columns:1fr}}
-.move{border-top:3px solid var(--focus);padding-top:14px}
-.move p{margin:6px 0 10px;color:var(--ink-2);font-size:15px}
-.move .kpi{font-size:14px;color:var(--ink)}
-.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--focus-soft);color:var(--focus);font-weight:600}
-.chip.est{background:var(--grid);color:var(--ink-2)}
+.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--border-subtle);border:1px solid var(--border-subtle);margin-top:8px}
+.move{background:var(--bg-surface);padding:20px}
+@media (max-width:960px){.moves{grid-template-columns:1fr}}
+.move .k{color:var(--accent-primary);display:block;margin-bottom:10px}
+.move p{margin:8px 0 14px;color:var(--text-secondary);font-size:14px}
+.move .kpi{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-primary);border-top:1px solid var(--border-subtle);padding-top:10px;line-height:1.7}
+.chip{display:inline-block;font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--accent-primary);border-radius:var(--radius-sharp);color:var(--accent-primary)}
+.chip.est{border-color:var(--border-strong);color:var(--text-secondary)}
 
-footer{border-top:1px solid var(--rule);padding:22px 0 40px;font-size:13px;color:var(--ink-3)}
+footer{border-top:1px solid var(--border-subtle);padding:20px 0 36px;font-size:12px;color:var(--text-muted)}
+
 /* motion: one entrance per tab, live updates glide */
-svg .row{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-svg rect.bar{transition:x .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1)}
-svg .val,svg .ghost,svg .med{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-svg rect.bar.in{transform-box:fill-box;transform-origin:left center;animation:grow .9s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0s)}
+svg .row{transition:transform .5s var(--ease-mechanical)}
+svg rect.bar{transition:x .5s var(--ease-mechanical),width .5s var(--ease-mechanical)}
+svg .val,svg .ghost,svg .med{transition:transform .5s var(--ease-mechanical)}
+svg rect.bar.in{transform-box:fill-box;transform-origin:left center;animation:grow .8s var(--ease-mechanical) both;animation-delay:var(--d,0s)}
 svg rect.bar.in.neg{transform-origin:right center}
-svg .val.in,svg .ghost.in,svg .lab.in{animation:fade .45s ease both;animation-delay:calc(var(--d,0s) + .35s)}
-svg .med.in{animation:fade .6s ease both;animation-delay:.6s}
-svg circle.in{transform-box:fill-box;transform-origin:center;animation:pop .8s cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d,0s)}
-svg text.in2{animation:fade .5s ease both;animation-delay:calc(var(--d,0s) + .4s)}
+svg .val.in,svg .ghost.in,svg .lab.in{animation:fade .4s var(--ease-mechanical) both;animation-delay:calc(var(--d,0s) + .3s)}
+svg .med.in{animation:fade .5s var(--ease-mechanical) both;animation-delay:.55s}
+svg circle.in{animation:fade .6s var(--ease-mechanical) both;animation-delay:var(--d,0s)}
+svg text.in2{animation:fade .5s var(--ease-mechanical) both;animation-delay:calc(var(--d,0s) + .3s)}
+section.on .sweep{position:relative}
+section.on .sweep::after{content:"";position:absolute;left:0;top:-1px;height:1px;width:100%;background:var(--accent-primary);transform-origin:left;animation:sweep .9s var(--ease-mechanical) both}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes fade{from{opacity:0}}
-@keyframes pop{from{transform:scale(0);opacity:0}}
+@keyframes sweep{from{transform:scaleX(0)}to{transform:scaleX(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="mast">
-  <div class="wrap">
-    <div class="brand"><h1>Growth Radar</h1><span>European specialty chemicals · focus case Syensqo · data FY2024–FY2025</span></div>
-    <p class="question">Where does Syensqo make money, and where should its next euro go?</p>
-    <p class="lede">Ten listed European chemical companies, compared on reported segment results, end-market exposure and their exposure to European gas and carbon prices. Every figure links back to a company report.</p>
-  </div>
-</header>
-
-<nav class="tabs" aria-label="Dashboard pages">
-  <div class="wrap" role="tablist">
+<div class="shell">
+<aside class="rail">
+  <div class="brand"><i aria-hidden="true"></i>Growth Radar</div>
+  <nav class="tabs" aria-label="Dashboard pages" role="tablist">
     <a href="#scorecard" role="tab" id="t-scorecard" aria-controls="p-scorecard">Scorecard</a>
     <a href="#markets" role="tab" id="t-markets" aria-controls="p-markets">End markets</a>
     <a href="#energy" role="tab" id="t-energy" aria-controls="p-energy">Energy &amp; carbon</a>
     <a href="#syensqo" role="tab" id="t-syensqo" aria-controls="p-syensqo">Syensqo</a>
     <a href="#method" role="tab" id="t-method" aria-controls="p-method">Method &amp; sources</a>
-  </div>
-</nav>
+  </nav>
+  <dl class="meta">
+    <dt>Focus</dt><dd>Syensqo</dd>
+    <dt>Peers</dt><dd>9 listed EU groups</dd>
+    <dt>Years</dt><dd>FY2024–FY2025</dd>
+    <dt>Prices</dt><dd>10 Dec 2026</dd>
+  </dl>
+  <div class="foot"><a href="https://github.com/ckatsambas/GrowthRadar">Code and data</a></div>
+</aside>
+<div class="content">
+<header class="mast">
+  <p class="question">Where does Syensqo make money, and where should its next euro go?</p>
+  <p class="lede">Ten listed European chemical companies compared on reported segment results, end-market exposure and sensitivity to European gas and carbon prices. Every figure traces to a company report.</p>
+</header>
 
-<main class="wrap">
+<main>
 <!-- SCORECARD -->
 <section id="p-scorecard" role="tabpanel" aria-labelledby="t-scorecard">
-  <div class="answers" id="answers"></div>
+  <div class="answers sweep" id="answers"></div>
   <div class="grid2">
     <div class="panel">
       <h2>EBITDA margin, FY2025</h2>
       <p class="sub" style="margin-bottom:10px">Each company's own adjusted EBITDA as a share of sales. The tick shows FY2024.</p>
-      <div class="legend"><span><i style="background:var(--focus)"></i>Syensqo</span><span><i style="background:var(--peer)"></i>Peers</span><span><i class="tick"></i>FY2024</span><span><i class="dash"></i>Peer median</span></div>
+      <div class="legend"><span><i style="background:var(--accent-primary)"></i>Syensqo</span><span><i style="background:var(--text-secondary)"></i>Peers</span><span><i class="tick"></i>FY2024</span><span><i class="dash"></i>Peer median</span></div>
       <div id="ladder"></div>
     </div>
     <div class="panel">
@@ -213,7 +262,7 @@ svg text.in2{animation:fade .5s ease both;animation-delay:calc(var(--d,0s) + .4s
       <div><label for="s-free">Free carbon allowances</label><output id="o-free"></output><input id="s-free" type="range" min="0" max="100" step="5"></div>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
-      <div class="legend" style="margin:0"><span><i style="background:var(--focus)"></i>Syensqo</span><span><i style="background:var(--peer)"></i>Peers</span></div>
+      <div class="legend" style="margin:0"><span><i style="background:var(--accent-primary)"></i>Syensqo</span><span><i style="background:var(--text-secondary)"></i>Peers</span></div>
       <button class="reset" id="reset">Reset to 2026 spike</button>
     </div>
     <div id="whatif"></div>
@@ -247,7 +296,7 @@ svg text.in2{animation:fade .5s ease both;animation-delay:calc(var(--d,0s) + .4s
       </div>
       <div class="panel">
         <h3>Context</h3>
-        <p class="note" style="font-size:14px;color:var(--ink-2)">Mike Radossich became CEO on 1 January 2026. In May 2026 Syensqo launched a strategic review of Performance &amp; Care, with priorities set as faster growth, sharper capital discipline and better cash flow. Oil &amp; Gas was sold in January 2026.</p>
+        <p class="note" style="font-size:14px;color:var(--text-secondary)">Mike Radossich became CEO on 1 January 2026. In May 2026 Syensqo launched a strategic review of Performance &amp; Care, with priorities set as faster growth, sharper capital discipline and better cash flow. Oil &amp; Gas was sold in January 2026.</p>
       </div>
     </div>
   </div>
@@ -270,7 +319,8 @@ svg text.in2{animation:fade .5s ease both;animation-delay:calc(var(--d,0s) + .4s
 </section>
 </main>
 
-<footer><div class="wrap">Independent student project by Christos Katsampas · <a href="https://ckatsambas.github.io/">ckatsambas.github.io</a>. Not affiliated with or endorsed by any company named. Not investment advice. Data as of 11 December 2026.</div></footer>
+<footer><div>Independent student project by Christos Katsampas · <a href="https://ckatsambas.github.io/">ckatsambas.github.io</a>. Not affiliated with or endorsed by any company named. Not investment advice. Data as of 11 December 2026.</div></footer>
+</div></div>
 <div id="tip" role="tooltip"></div>
 
 <script id="data" type="application/json">__DATA__</script>
@@ -304,8 +354,8 @@ function hbars(el, rows, o = {}) {
   const x = v => lw + (v - min) / (max - min) * (W - lw - pad);
   const H = rows.length * rowH + 24;
   const geo = rows.map((r, i) => { const x0 = x(Math.min(0, r.value)), x1 = x(Math.max(0, r.value));
-    return {r, i, y: i * rowH, x0, w: Math.max(1, x1 - x0), vx: r.value < 0 ? x0 - 6 : Math.max(x1, r.ghost != null ? x(r.ghost) : 0) + 8}; });
-  const axis = () => { let a = ''; (o.ticks || []).forEach(t => a += `<line class="gridl" x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-20}"/><text x="${x(t)}" y="${H-4}" text-anchor="middle">${o.tickFmt ? o.tickFmt(t) : t}${o.unit||''}</text>`);
+    return {r, i, y: i * rowH, x0, w: Math.max(1, x1 - x0), vx: r.value < 0 ? x(0) + 8 : Math.max(x1, r.ghost != null ? x(r.ghost) : 0) + 8}; });
+  const axis = () => { let a = ''; (W < 460 ? (o.ticks || []).filter((_, i) => i % 2 === 0) : (o.ticks || [])).forEach(t => a += `<line class="gridl" x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-20}"/><text x="${x(t)}" y="${H-4}" text-anchor="middle">${o.tickFmt ? o.tickFmt(t) : t}${o.unit||''}</text>`);
     if (min < 0) a += `<line class="axis" x1="${x(0)}" x2="${x(0)}" y1="0" y2="${H-20}"/>`; return a; };
   const keys = rows.map(r => r.label).slice().sort().join('|');
   const prev = el._hb;
@@ -315,7 +365,7 @@ function hbars(el, rows, o = {}) {
       row.style.transform = `translate(0px,${g.y}px)`; row.setAttribute('data-tip', g.r.tip || '');
       const bar = row.querySelector('.bar'); bar.setAttribute('x', g.x0); bar.setAttribute('width', g.w); bar.style.x = g.x0 + 'px'; bar.style.width = g.w + 'px';
       bar.classList.toggle('neg', g.r.value < 0);
-      const v = row.querySelector('.val'); v.style.transform = `translateX(${g.vx}px)`; v.setAttribute('text-anchor', g.r.value < 0 ? 'end' : 'start'); v.textContent = g.r.text ?? fmt(g.r.value);
+      const v = row.querySelector('.val'); v.style.transform = `translateX(${g.vx}px)`; v.setAttribute('text-anchor', 'start'); v.textContent = g.r.text ?? fmt(g.r.value);
       const gh = row.querySelector('.ghost'); if (gh && g.r.ghost != null) gh.style.transform = `translateX(${x(g.r.ghost)}px)`; });
     return;
   }
@@ -325,9 +375,9 @@ function hbars(el, rows, o = {}) {
     const f = r.focus ? ' f' : '', d = `style="--d:${(i * 0.045).toFixed(3)}s"`, by = (rowH - bh) / 2;
     s += `<g class="row" data-k="${esc(r.label)}" data-tip="${esc(r.tip||'')}" style="transform:translate(0px,${y}px)"><rect class="hit" x="0" y="0" width="${W}" height="${rowH}"/>`;
     s += `<text class="lab${f}" x="${lw-12}" y="${by+bh/2+4.5}" text-anchor="end">${esc(r.label)}</text>`;
-    s += `<rect class="bar ${r.focus?'focus':'peer'}${an}${r.value<0?' neg':''}" ${d} x="${x0}" y="${by}" width="${w}" height="${bh}" rx="3"/>`;
+    s += `<rect class="bar ${r.focus?'focus':'peer'}${an}${r.value<0?' neg':''}" ${d} x="${x0}" y="${by}" width="${w}" height="${bh}" rx="1"/>`;
     if (r.ghost != null) s += `<line class="ghost${an}" ${d.replace('style="','style="transform:translateX('+x(r.ghost)+'px);')} x1="0" x2="0" y1="${by-4}" y2="${by+bh+4}"/>`;
-    s += `<text class="val${f}${an}" style="--d:${(i*0.045).toFixed(3)}s;transform:translateX(${vx}px)" x="0" y="${by+bh/2+4.5}" text-anchor="${r.value<0?'end':'start'}">${esc(r.text ?? fmt(r.value))}</text></g>`;
+    s += `<text class="val${f}${an}" style="--d:${(i*0.045).toFixed(3)}s;transform:translateX(${vx}px)" x="0" y="${by+bh/2+4.5}" text-anchor="start">${esc(r.text ?? fmt(r.value))}</text></g>`;
   });
   s += '</g>';
   if (o.median != null) s += `<line class="med${an}" x1="${x(o.median)}" x2="${x(o.median)}" y1="-4" y2="${H-20}"/>`;
@@ -406,7 +456,7 @@ function scatter() {
     const hi = r.end_market === 'AEROSPACE_DEFENCE';
     s += `<g data-tip="<b>${NAMES[r.end_market]}</b><br>Sales €${fmt(r.sales_eur_m/1000)}bn · growth ${sgn(r.growth_pct)}%<br>Implied margin ${fmt(r.implied_margin_pct)}%<br>${em3[r.end_market]?.pct_from_reported ?? 0}% from company-reported splits">`;
     const di = pts.indexOf(r) * 0.06, sa = ANIM ? ' in' : '';
-    s += `<circle class="${sa}" style="--d:${di}s" cx="${cx}" cy="${cy}" r="${rr}" fill="${hi?'var(--focus)':'var(--peer)'}" fill-opacity=".28" stroke="${hi?'var(--focus)':'var(--peer)'}" stroke-width="2"/>`;
+    s += `<circle class="${sa}" style="--d:${di}s" cx="${cx}" cy="${cy}" r="${rr}" fill="${hi?'var(--accent-primary)':'var(--text-secondary)'}" fill-opacity=".14" stroke="${hi?'var(--accent-primary)':'var(--text-secondary)'}" stroke-width="2"/>`;
     const k = (o[0] && o[1]) ? 0.72 : 1, lx = cx + o[0]*(rr*k+5), ly = cy + o[1]*(rr*k + (o[1] > 0 ? 14 : 6)) + (o[1] ? 0 : 4);
     s += `<text class="lab${hi?' f':''}${ANIM?' in2':''}" style="--d:${di}s" x="${lx}" y="${ly}" text-anchor="${o[0] > 0 ? 'start' : o[0] < 0 ? 'end' : 'middle'}">${NAMES[r.end_market]}</text></g>`;
   });
@@ -494,9 +544,9 @@ $('#syn-kpis').innerHTML = `<tbody>
 const synSales = s25.find(r=>r.company===FOCUS).net_sales_eur_m;
 const freed = synSales * (synCapex.capex_to_sales_pct - capexMed) / 100;
 $('#moves').innerHTML = `
- <div class="move"><h3>Grow: put capital behind Materials</h3><p>Materials earns ${fmt(mat.ebitda_margin_pct)}%, the second-best segment in the peer set, and carries Syensqo's aerospace, automotive and electronics exposure.</p><div class="kpi">KPI: Materials margin back to its FY2024 level of ${fmt(mat24.ebitda_margin_pct)}%</div></div>
- <div class="move"><h3>Fix or exit: decide Performance &amp; Care on peer evidence</h3><p>At ${fmt(pc.ebitda_margin_pct)}% it ranks #${pc.rank_all} of ${full.length}: below Clariant Care Chemicals and Solvay Performance Chemicals. It is a credible business that would sit mid-table in a care specialist's portfolio.</p><div class="kpi">KPI: review outcome measured against a margin above 19.3% (Clariant Care)</div></div>
- <div class="move"><h3>Discipline: bring capex intensity to the peer median</h3><p>Capex was ${fmt(synCapex.capex_to_sales_pct)}% of sales in FY2025, the highest of six peers that report it. At the ${fmt(capexMed)}% median, about €${fmt(freed,0)}m a year would be freed.</p><div class="kpi">KPI: capex / sales at or below ${fmt(capexMed)}%</div></div>`;
+ <div class="move"><span class="k">Grow</span><h3>Put capital behind Materials</h3><p>Materials earns ${fmt(mat.ebitda_margin_pct)}%, the second-best segment in the peer set, and carries Syensqo's aerospace, automotive and electronics exposure.</p><div class="kpi">KPI: Materials margin back to its FY2024 level of ${fmt(mat24.ebitda_margin_pct)}%</div></div>
+ <div class="move"><span class="k">Fix or exit</span><h3>Decide Performance &amp; Care on peer evidence</h3><p>At ${fmt(pc.ebitda_margin_pct)}% it ranks #${pc.rank_all} of ${full.length}: below Clariant Care Chemicals and Solvay Performance Chemicals. It is a credible business that would sit mid-table in a care specialist's portfolio.</p><div class="kpi">KPI: review outcome measured against a margin above 19.3% (Clariant Care)</div></div>
+ <div class="move"><span class="k">Discipline</span><h3>Bring capex intensity to the peer median</h3><p>Capex was ${fmt(synCapex.capex_to_sales_pct)}% of sales in FY2025, the highest of six peers that report it. At the ${fmt(capexMed)}% median, about €${fmt(freed,0)}m a year would be freed.</p><div class="kpi">KPI: capex / sales at or below ${fmt(capexMed)}%</div></div>`;
 
 /* ---------- METHOD ---------- */
 const ex = D.exposure, rep = ex.filter(r=>r.basis==='REPORTED').length;
