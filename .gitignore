@@ -7,5 +7,4 @@ output/*
 !output/.gitkeep
 .DS_Store
 ~$*
-*.pbix.bak
 site/

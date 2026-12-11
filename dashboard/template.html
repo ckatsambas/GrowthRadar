@@ -122,7 +122,20 @@ summary{cursor:pointer;color:var(--ink-2);font-size:14px}
 .chip.est{background:var(--grid);color:var(--ink-2)}
 
 footer{border-top:1px solid var(--rule);padding:22px 0 40px;font-size:13px;color:var(--ink-3)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* motion: one entrance per tab, live updates glide */
+svg .row{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+svg rect.bar{transition:x .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1)}
+svg .val,svg .ghost,svg .med{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+svg rect.bar.in{transform-box:fill-box;transform-origin:left center;animation:grow .9s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0s)}
+svg rect.bar.in.neg{transform-origin:right center}
+svg .val.in,svg .ghost.in,svg .lab.in{animation:fade .45s ease both;animation-delay:calc(var(--d,0s) + .35s)}
+svg .med.in{animation:fade .6s ease both;animation-delay:.6s}
+svg circle.in{transform-box:fill-box;transform-origin:center;animation:pop .8s cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d,0s)}
+svg text.in2{animation:fade .5s ease both;animation-delay:calc(var(--d,0s) + .4s)}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -282,29 +295,54 @@ document.addEventListener('pointermove', e => {
   tip.style.left = x + 'px'; tip.style.top = (e.clientY + 16) + 'px'; tip.style.opacity = 1;
 });
 
-/* horizontal bar chart: rows [{label, value, focus, tip, ghost}] */
+/* horizontal bar chart: rows [{label, value, focus, tip, ghost, text}] */
+let ANIM = true;                       // entrance animation only when a tab opens
 function hbars(el, rows, o = {}) {
   const W = Math.max(300, el.clientWidth || 620), lw = Math.min(o.labelW || 150, W * 0.42), rowH = o.rowH || 30, bh = o.barH || 14, pad = 40;
   const vals = rows.map(r => r.value).concat(rows.map(r => r.ghost ?? 0));
   const min = Math.min(0, ...vals), max = o.max ?? Math.max(...vals) * 1.08;
   const x = v => lw + (v - min) / (max - min) * (W - lw - pad);
   const H = rows.length * rowH + 24;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'')}">`;
-  const ticks = o.ticks || [];
-  ticks.forEach(t => s += `<line class="gridl" x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-20}"/><text x="${x(t)}" y="${H-4}" text-anchor="middle">${o.tickFmt ? o.tickFmt(t) : t}${o.unit||''}</text>`);
-  if (min < 0) s += `<line class="axis" x1="${x(0)}" x2="${x(0)}" y1="0" y2="${H-20}"/>`;
-  rows.forEach((r, i) => {
-    const y = i * rowH + (rowH - bh) / 2, x0 = x(Math.min(0, r.value)), x1 = x(Math.max(0, r.value));
-    const f = r.focus ? ' f' : '';
-    s += `<g data-tip="${esc(r.tip||'')}"><rect class="hit" x="0" y="${i*rowH}" width="${W}" height="${rowH}"/>`;
-    s += `<text class="lab${f}" x="${lw-12}" y="${y+bh/2+4.5}" text-anchor="end">${esc(r.label)}</text>`;
-    s += `<rect class="${r.focus?'focus':'peer'}" x="${x0}" y="${y}" width="${Math.max(1, x1-x0)}" height="${bh}" rx="3"/>`;
-    if (r.ghost != null) s += `<line class="ghost" x1="${x(r.ghost)}" x2="${x(r.ghost)}" y1="${y-4}" y2="${y+bh+4}"/>`;
-    const vx = r.value < 0 ? x0 - 6 : Math.max(x1, r.ghost != null ? x(r.ghost) : 0) + 8;
-    s += `<text class="val${f}" x="${vx}" y="${y+bh/2+4.5}" text-anchor="${r.value<0?'end':'start'}">${r.text ?? fmt(r.value)}</text></g>`;
+  const geo = rows.map((r, i) => { const x0 = x(Math.min(0, r.value)), x1 = x(Math.max(0, r.value));
+    return {r, i, y: i * rowH, x0, w: Math.max(1, x1 - x0), vx: r.value < 0 ? x0 - 6 : Math.max(x1, r.ghost != null ? x(r.ghost) : 0) + 8}; });
+  const axis = () => { let a = ''; (o.ticks || []).forEach(t => a += `<line class="gridl" x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-20}"/><text x="${x(t)}" y="${H-4}" text-anchor="middle">${o.tickFmt ? o.tickFmt(t) : t}${o.unit||''}</text>`);
+    if (min < 0) a += `<line class="axis" x1="${x(0)}" x2="${x(0)}" y1="0" y2="${H-20}"/>`; return a; };
+  const keys = rows.map(r => r.label).slice().sort().join('|');
+  const prev = el._hb;
+  if (o.live && prev && prev.keys === keys && prev.W === W && prev.n === rows.length) {   // glide in place
+    el.querySelector('.axis-g').innerHTML = axis();
+    geo.forEach(g => { const row = el.querySelector(`.row[data-k="${CSS.escape(g.r.label)}"]`); if (!row) return;
+      row.style.transform = `translate(0px,${g.y}px)`; row.setAttribute('data-tip', g.r.tip || '');
+      const bar = row.querySelector('.bar'); bar.setAttribute('x', g.x0); bar.setAttribute('width', g.w); bar.style.x = g.x0 + 'px'; bar.style.width = g.w + 'px';
+      bar.classList.toggle('neg', g.r.value < 0);
+      const v = row.querySelector('.val'); v.style.transform = `translateX(${g.vx}px)`; v.setAttribute('text-anchor', g.r.value < 0 ? 'end' : 'start'); v.textContent = g.r.text ?? fmt(g.r.value);
+      const gh = row.querySelector('.ghost'); if (gh && g.r.ghost != null) gh.style.transform = `translateX(${x(g.r.ghost)}px)`; });
+    return;
+  }
+  const an = ANIM && !o.noAnim ? ' in' : '';
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'')}"><g class="axis-g">${axis()}</g><g>`;
+  geo.forEach(({r, i, y, x0, w, vx}) => {
+    const f = r.focus ? ' f' : '', d = `style="--d:${(i * 0.045).toFixed(3)}s"`, by = (rowH - bh) / 2;
+    s += `<g class="row" data-k="${esc(r.label)}" data-tip="${esc(r.tip||'')}" style="transform:translate(0px,${y}px)"><rect class="hit" x="0" y="0" width="${W}" height="${rowH}"/>`;
+    s += `<text class="lab${f}" x="${lw-12}" y="${by+bh/2+4.5}" text-anchor="end">${esc(r.label)}</text>`;
+    s += `<rect class="bar ${r.focus?'focus':'peer'}${an}${r.value<0?' neg':''}" ${d} x="${x0}" y="${by}" width="${w}" height="${bh}" rx="3"/>`;
+    if (r.ghost != null) s += `<line class="ghost${an}" ${d.replace('style="','style="transform:translateX('+x(r.ghost)+'px);')} x1="0" x2="0" y1="${by-4}" y2="${by+bh+4}"/>`;
+    s += `<text class="val${f}${an}" style="--d:${(i*0.045).toFixed(3)}s;transform:translateX(${vx}px)" x="0" y="${by+bh/2+4.5}" text-anchor="${r.value<0?'end':'start'}">${esc(r.text ?? fmt(r.value))}</text></g>`;
   });
-  if (o.median != null) s += `<line class="med" x1="${x(o.median)}" x2="${x(o.median)}" y1="-4" y2="${H-20}"/>`;
+  s += '</g>';
+  if (o.median != null) s += `<line class="med${an}" x1="${x(o.median)}" x2="${x(o.median)}" y1="-4" y2="${H-20}"/>`;
   el.innerHTML = s + '</svg>';
+  el._hb = {keys, W, n: rows.length};
+}
+
+/* count-up for headline numbers */
+function countUp(node) {
+  const target = +node.dataset.to, d = +node.dataset.dec || 0, pre = node.dataset.pre || '', suf = node.dataset.suf || '';
+  const show = v => node.textContent = pre + (v < 0 ? '−' : (node.dataset.sign && v > 0 ? '+' : '')) + Math.abs(v).toFixed(d) + suf;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show(target);
+  const t0 = performance.now(), dur = 1100;
+  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); show(target * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 
 /* ---------- SCORECARD ---------- */
@@ -315,9 +353,9 @@ const syn = s25.find(r => r.company === FOCUS);
 const rank = [...s25].sort((a,b) => b.ebitda_margin_pct - a.ebitda_margin_pct).findIndex(r => r.company === FOCUS) + 1;
 const gap24 = (() => { const m = s25.map(r => s24[r.company].ebitda_margin_pct).sort((a,b)=>a-b); const n=m.length; return s24[FOCUS].ebitda_margin_pct - (m[(n-1)>>1]+m[n>>1])/2; })();
 $('#answers').innerHTML = `
-  <div><b class="f">${fmt(syn.ebitda_margin_pct)}%</b><span>Syensqo EBITDA margin, ${rank === 4 ? '4th' : rank + 'th'} of ${s25.length}</span></div>
-  <div><b>${sgn(syn.ebitda_margin_pct - med)} pp</b><span>above the peer median of ${fmt(med)}%, down from ${sgn(gap24)} pp in FY2024</span></div>
-  <div><b>${s25.filter(r => r.sales_growth_pct > 0).length} of ${s25.length}</b><span>companies grew sales in FY2025</span></div>`;
+  <div><b class="f" data-to="${syn.ebitda_margin_pct}" data-dec="1" data-suf="%">0%</b><span>Syensqo EBITDA margin, ${rank === 4 ? '4th' : rank + 'th'} of ${s25.length}</span></div>
+  <div><b data-to="${(syn.ebitda_margin_pct - med).toFixed(1)}" data-dec="1" data-sign="1" data-suf=" pp">0 pp</b><span>above the peer median of ${fmt(med)}%, down from ${sgn(Math.round(gap24 * 10 + 1e-6) / 10)} pp in FY2024</span></div>
+  <div><b data-to="${s25.filter(r => r.sales_growth_pct > 0).length}" data-suf=" of ${s25.length}">0 of ${s25.length}</b><span>companies grew sales in FY2025</span></div>`;
 function drawScore(){ hbars($('#ladder'), [...s25].sort((a,b) => b.ebitda_margin_pct - a.ebitda_margin_pct).map(r => ({
   label: r.company, value: r.ebitda_margin_pct, ghost: s24[r.company].ebitda_margin_pct, focus: r.company === FOCUS,
   text: fmt(r.ebitda_margin_pct) + '%',
@@ -367,9 +405,10 @@ function scatter() {
     const cx = x(r.growth_pct), cy = y(r.implied_margin_pct), rr = rad(r.sales_eur_m), o = offs[r.end_market] || [0,-1];
     const hi = r.end_market === 'AEROSPACE_DEFENCE';
     s += `<g data-tip="<b>${NAMES[r.end_market]}</b><br>Sales €${fmt(r.sales_eur_m/1000)}bn · growth ${sgn(r.growth_pct)}%<br>Implied margin ${fmt(r.implied_margin_pct)}%<br>${em3[r.end_market]?.pct_from_reported ?? 0}% from company-reported splits">`;
-    s += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${hi?'var(--focus)':'var(--peer)'}" fill-opacity=".28" stroke="${hi?'var(--focus)':'var(--peer)'}" stroke-width="2"/>`;
+    const di = pts.indexOf(r) * 0.06, sa = ANIM ? ' in' : '';
+    s += `<circle class="${sa}" style="--d:${di}s" cx="${cx}" cy="${cy}" r="${rr}" fill="${hi?'var(--focus)':'var(--peer)'}" fill-opacity=".28" stroke="${hi?'var(--focus)':'var(--peer)'}" stroke-width="2"/>`;
     const k = (o[0] && o[1]) ? 0.72 : 1, lx = cx + o[0]*(rr*k+5), ly = cy + o[1]*(rr*k + (o[1] > 0 ? 14 : 6)) + (o[1] ? 0 : 4);
-    s += `<text class="lab${hi?' f':''}" x="${lx}" y="${ly}" text-anchor="${o[0] > 0 ? 'start' : o[0] < 0 ? 'end' : 'middle'}">${NAMES[r.end_market]}</text></g>`;
+    s += `<text class="lab${hi?' f':''}${ANIM?' in2':''}" style="--d:${di}s" x="${lx}" y="${ly}" text-anchor="${o[0] > 0 ? 'start' : o[0] < 0 ? 'end' : 'middle'}">${NAMES[r.end_market]}</text></g>`;
   });
   el.innerHTML = s + '</svg>';
 }
@@ -414,21 +453,21 @@ function whatif() {
   const mx = Math.max(2, ...rows.map(r=>Math.abs(r.value)));
   const step = mx > 20 ? 10 : mx > 8 ? 5 : 2;
   const ticks = []; for (let t = Math.min(0, Math.floor(Math.min(...rows.map(r=>r.value))/step)*step); t <= mx; t += step) ticks.push(t);
-  hbars($('#whatif'), rows, {labelW:130, ticks, unit:'%', max: mx*1.35, aria:'EBITDA hit by company'});
+  hbars($('#whatif'), rows, {labelW:130, ticks, unit:'%', max: mx*1.35, aria:'EBITDA hit by company', live: whatif.live});
   $('#whatifnote').textContent = `Hit = (EU gas use × gas price change + paid CO₂ × carbon price change) × (1 − pass-through). Base prices on ${M.as_of}: TTF €${M.ttf_eur_mwh}/MWh, EUA €${M.eua_eur_t}/t. Solvay and Clariant are excluded: they do not publish an absolute energy figure in the sources used.`;
 }
-Object.values(S).forEach(i => i.oninput = whatif); $('#reset').onclick = setDefaults; for (const k in DEF) S[k].value = DEF[k];
+Object.values(S).forEach(i => i.oninput = () => { whatif.live = true; whatif(); }); $('#reset').onclick = () => { for (const k in DEF) S[k].value = DEF[k]; whatif.live = true; whatif(); }; for (const k in DEF) S[k].value = DEF[k];
 
 const sens = D.margin_risk_sensitivity || null;
 function mc(pt) {
   let rows;
   if (pt == 50 || !D.sensitivity) rows = D.margin_risk.map(r => ({c:r.company, v: pt==50 ? r.ebitda_at_risk_pct : r.ebitda_at_risk_pct * (1-pt/100)/0.5, e:r.p95_hit_eur_m * (pt==50?1:(1-pt/100)/0.5)}));
   else rows = D.sensitivity.filter(r => r.pass_through_pct == pt).map(r => ({c:r.company, v:r.ebitda_at_risk_pct, e:r.p95_hit_eur_m}));
-  hbars($('#mc'), rows.sort((a,b)=>b.v-a.v).map(r => ({label:r.c, value:r.v, focus:r.c===FOCUS, text:fmt(r.v)+'%', tip:`<b>${r.c}</b><br>P95 hit €${fmt(r.e,0)}m at ${pt}% pass-through`})), {labelW:130, ticks:[0,10,20], unit:'%', max:30, aria:'EBITDA at risk'});
+  hbars($('#mc'), rows.sort((a,b)=>b.v-a.v).map(r => ({label:r.c, value:r.v, focus:r.c===FOCUS, text:fmt(r.v)+'%', tip:`<b>${r.c}</b><br>P95 hit €${fmt(r.e,0)}m at ${pt}% pass-through`})), {labelW:130, ticks:[0,10,20], unit:'%', max:30, aria:'EBITDA at risk', live: mc.live});
 }
 let curPt = 50;
 document.querySelectorAll('#p-energy .seg button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('#p-energy .seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); curPt = +b.dataset.pt; mc(curPt);
+  document.querySelectorAll('#p-energy .seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); curPt = +b.dataset.pt; mc.live = true; mc(curPt);
 });
 const ci = Q['10_energy_carbon_intensity'];
 function drawCI(){ hbars($('#intensity'), ci.map(r => ({label:r.company, value:r.t_co2_per_eur_m_ebitda, focus:r.company===FOCUS, text:fmt(r.t_co2_per_eur_m_ebitda,0)+' t', tip:`<b>${r.company}</b><br>${fmt(r.t_co2_per_eur_m_ebitda,0)} t CO₂ per €1m EBITDA${r.mwh_per_eur_m_sales?`<br>${fmt(r.mwh_per_eur_m_sales,0)} MWh per €1m sales`:''}`})), {labelW:130, ticks:[0,3000,6000], tickFmt: t => t ? (t/1000)+'k' : '0', max:9000, aria:'Carbon per euro of EBITDA'}); }
@@ -482,7 +521,8 @@ $('#sources').innerHTML = '<thead><tr><th>Company</th><th style="text-align:left
 /* ---------- RENDER ---------- */
 function draw() {
   const on = document.querySelector('main section.on')?.id;
-  if (on === 'p-scorecard') drawScore();
+  whatif.live = false; mc.live = false;
+  if (on === 'p-scorecard') { drawScore(); if (ANIM) document.querySelectorAll('#answers b[data-to]').forEach(countUp); }
   if (on === 'p-markets') { scatter(); mix($('#mixco').value); }
   if (on === 'p-energy') { whatif(); mc(curPt); drawCI(); }
   if (on === 'p-syensqo') drawLeague();
@@ -493,9 +533,9 @@ function show() {
   const id = (location.hash || '#scorecard').slice(1), ok = tabs.some(t => t.hash === '#'+id) ? id : 'scorecard';
   tabs.forEach(t => t.setAttribute('aria-selected', t.hash === '#'+ok));
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'p-'+ok));
-  draw();
+  ANIM = true; draw();
 }
-addEventListener('hashchange', show); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(draw, 120); }); show();
+addEventListener('hashchange', show); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { ANIM = false; draw(); }, 120); }); show();
 </script>
 </body>
 </html>

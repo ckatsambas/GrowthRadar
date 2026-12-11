@@ -42,7 +42,7 @@ The mix of pure specialty and diversified players lets the study test one questi
 ## Pipeline
 
 ```
-data/*.csv ──► validate ──► SQLite (chem_radar.db) ──► 10 SQL queries ──► output/*.csv + dashboard_data.json ──► web dashboard / Power BI
+data/*.csv ──► validate ──► SQLite (chem_radar.db) ──► 10 SQL queries ──► output/*.csv + dashboard_data.json ──► web dashboard
                                     │
                                     └──► Monte Carlo margin-risk model (gas + carbon) ──► output/*.csv
 ```
@@ -114,8 +114,6 @@ Results land in `output/`, including `dashboard_data.json`. Then:
 python dashboard/build_dashboard.py   # -> site/index.html (deployed to GitHub Pages on every push)
 ```
 
-A Power BI version can be rebuilt from `dashboard/powerbi/` (star-schema CSVs + DAX guide).
-
 ---
 
 ## Data rules
@@ -137,7 +135,7 @@ GrowthRadar/
 ├── sql/                            # standalone copies of the 8 queries
 ├── tests/                          # unit + end-to-end tests
 ├── docs/                           # data dictionary, clean log, 10-week project plan
-├── dashboard/                      # web dashboard template + build script, Power BI pack
+├── dashboard/                      # web dashboard template + build script
 └── memo/                           # findings per query, memo summary
 ```
 
@@ -147,7 +145,7 @@ GrowthRadar/
 
 - [x] SQL database of segment results and end-market exposure (10 companies, FY2024–25)
 - [x] Margin-risk model with pass-through sensitivity (20 / 50 / 80%)
-- [x] Interactive dashboard — scorecard, end-market radar, cost exposure with what-if sliders, Syensqo deep dive (+ Power BI pack)
+- [x] Interactive dashboard — scorecard, end-market radar, cost exposure with what-if sliders, Syensqo deep dive
 - [x] Strategy memo: *what this means for Syensqo*
 
 ---
