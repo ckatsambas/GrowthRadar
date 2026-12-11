@@ -6,9 +6,15 @@
 
 A sector study of ten listed European specialty chemical companies, with **Syensqo** as the focus case. The project runs end to end: reported segment data → SQL database → Monte Carlo margin-risk model → Power BI dashboard → strategy memo.
 
-> Status: **Week 1 of 10** — repo set up, pipeline and tests run clean in demo mode. Real data collection starts Week 2.
->
-> ⚠️ Market inputs to the margin-risk model (TTF, EUA prices and volatilities) are **placeholders** until Week 5.
+**[Open the live dashboard](https://ckatsambas.github.io/GrowthRadar/)** · [Findings](memo/findings.md) · [Memo summary](memo/README.md) · [Methodology](docs/methodology.md)
+
+## Headline findings (FY2025)
+
+- **Syensqo earns a 20.6% EBITDA margin, 4th of 10** and 4.8 pp above the peer median (15.8%), down from 6.5 pp in FY2024.
+- **Two businesses in one:** Materials earns 28.4% (#2 of 34 peer segments); Performance & Care earns 17.8% (#12), below Clariant Care Chemicals (19.3%).
+- **Specialisation pays on average** (16.3% vs 9.4% for diversified groups) but the spread inside specialty (9–23%) is wider than the gap.
+- **Energy is a Syensqo advantage:** the 2026 gas spike costs ~1.3% of EBITDA vs 5.3% for BASF and Evonik and 7.8% for Lanxess.
+- **Capex intensity is the highest of six reporting peers** (9.8% vs 7.0% median): ~€160m a year at stake.
 
 ---
 
@@ -36,7 +42,7 @@ The mix of pure specialty and diversified players lets the study test one questi
 ## Pipeline
 
 ```
-data/*.csv ──► validate ──► SQLite (chem_radar.db) ──► 8 SQL queries ──► output/*.csv ──► Power BI
+data/*.csv ──► validate ──► SQLite (chem_radar.db) ──► 10 SQL queries ──► output/*.csv + dashboard_data.json ──► web dashboard / Power BI
                                     │
                                     └──► Monte Carlo margin-risk model (gas + carbon) ──► output/*.csv
 ```
@@ -47,7 +53,8 @@ data/*.csv ──► validate ──► SQLite (chem_radar.db) ──► 8 SQL q
 |---|---|
 | `segment_financials.csv` | Sales, EBITDA, capex by company, segment and year |
 | `end_market_exposure.csv` | Share of each segment's sales by end market |
-| `cost_drivers.csv` | Energy use (TWh), gas share, Scope 1 CO₂, EU ETS free allocation, EU production share, cost pass-through |
+| `cost_drivers.csv` | Energy use (TWh), gas share, Scope 1+2 CO₂, EU ETS free allocation, EU production share, cost pass-through |
+| `fx_rates.csv` | ECB annual-average rates used to convert Clariant (CHF) and Croda (GBP) |
 
 **Database:** tables `companies`, `segments` (`GROUP` = company total), `segment_financials`, `end_market_exposure`, `cost_drivers`; view `v_segment_years`.
 
@@ -65,6 +72,8 @@ data/*.csv ──► validate ──► SQLite (chem_radar.db) ──► 8 SQL q
 | 06 | Does specialisation pay? |
 | 07 | Capital intensity |
 | 08 | Data coverage check |
+| 09 | Margin resilience: who defended margin while sales fell |
+| 10 | Energy and carbon intensity per euro of sales and EBITDA |
 
 **Margin-risk model:** 20,000-path Monte Carlo on correlated TTF gas and EUA carbon price shocks (lognormal, Cholesky). For each company:
 
@@ -74,6 +83,8 @@ paid allowances  = Scope 1 t CO₂ × (1 − free allocation) × EU production s
 EBITDA hit       = (EU gas MWh × ΔTTF + paid allowances × ΔEUA) × (1 − pass-through)
 EBITDA-at-risk = 95th-percentile hit as % of EBITDA
 ```
+
+Inputs as of 10 Dec 2026: TTF €76.70/MWh, EUA €83.37/t, vols 60% / 35%, correlation 0.4. Outputs include a pass-through sensitivity (20 / 50 / 80%) and a deterministic "2026 gas spike" scenario.
 
 ---
 
@@ -97,16 +108,22 @@ python -m unittest discover tests -v
 
 Rows that fail validation (missing source link, EBITDA above sales, unknown end-market code, etc.) are logged and skipped, so the log shows exactly what to fix.
 
-Results land in `output/`. Power BI connects to the CSVs (or to `chem_radar.db` via ODBC).
+Results land in `output/`, including `dashboard_data.json`. Then:
+
+```bash
+python dashboard/build_dashboard.py   # -> site/index.html (deployed to GitHub Pages on every push)
+```
+
+A Power BI version can be rebuilt from `dashboard/powerbi/` (star-schema CSVs + DAX guide).
 
 ---
 
 ## Data rules
 
-1. **Every real figure is copied from a company report** and carries a `source_url`.
+1. **Every real figure is copied from a company report** and carries a `source_url`; non-EUR figures are stored as reported and converted in code.
 2. **No invented numbers under real company names.** Demo mode uses fictional *DemoCo A/B/C* only.
 3. **EBITDA definitions differ** between companies (underlying, adjusted, before special items). Each is logged in `docs/data_dictionary.md` and treated as a comparability caveat.
-4. Estimates (pass-through, free allocation) are shown as **ranges**, not single points.
+4. **Estimates are labelled.** End-market splits are company-reported for Syensqo and analyst-mapped (`basis = ESTIMATE`) for the other nine; cost-driver assumptions are listed in `docs/methodology.md` and tested with sensitivities.
 
 ---
 
@@ -120,18 +137,18 @@ GrowthRadar/
 ├── sql/                            # standalone copies of the 8 queries
 ├── tests/                          # unit + end-to-end tests
 ├── docs/                           # data dictionary, clean log, 10-week project plan
-├── dashboard/                      # Power BI file + screenshots
-└── memo/                           # strategy memo
+├── dashboard/                      # web dashboard template + build script, Power BI pack
+└── memo/                           # findings per query, memo summary
 ```
 
 ---
 
 ## Deliverables
 
-- [ ] SQL database of segment results and end-market exposure (10 companies, FY2024–25)
-- [ ] Margin-risk model with pass-through sensitivity (20 / 50 / 80%)
-- [ ] Power BI dashboard — scorecard, end-market radar, cost exposure, Syensqo deep dive
-- [ ] 6–8 page memo: *what this means for Syensqo*
+- [x] SQL database of segment results and end-market exposure (10 companies, FY2024–25)
+- [x] Margin-risk model with pass-through sensitivity (20 / 50 / 80%)
+- [x] Interactive dashboard — scorecard, end-market radar, cost exposure with what-if sliders, Syensqo deep dive (+ Power BI pack)
+- [x] Strategy memo: *what this means for Syensqo*
 
 ---
 
